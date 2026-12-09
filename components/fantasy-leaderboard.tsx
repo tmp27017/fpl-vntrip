@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from "next/dynamic";
-import { Check, ChevronLeft, ChevronRight, RefreshCw, Search, Trophy } from "lucide-react";
+import { Check, ChevronRight, RefreshCw, Search, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ManagerAccordionList } from './ui/manager-accordion-list';
@@ -89,14 +89,14 @@ const TEAM_COLORS: Record<string, {
   surface: string;
 }> = {
   Vinno: {
-    text: "text-red-500",
+    text: "text-red-700 dark:text-red-300",
     bg: "bg-red-500/10",
     border: "border-red-500/30",
     bar: "bg-red-500",
     surface: "from-red-500/[0.12] via-transparent to-transparent",
   },
   Americano: {
-    text: "text-violet-500",
+    text: "text-violet-700 dark:text-violet-300",
     bg: "bg-violet-500/10",
     border: "border-violet-500/30",
     bar: "bg-violet-500",
@@ -449,7 +449,6 @@ export const FantasyLeaderboard = () => {
 
     return matchesTeam && matchesQuery;
   });
-  const activeTeamFilterIndex = TEAM_FILTERS.findIndex(([filter]) => filter === teamFilter);
   const highestTeamPoints = Math.max(...teamStats.map((team) => team.totalPoints), 0);
   const teamPointGap =
     teamStats.length === 2
@@ -508,7 +507,7 @@ export const FantasyLeaderboard = () => {
 
   if (!hasLoadedData && error) {
     return (
-      <div className={`${primaryPageContainerClassName} py-4`}>
+      <main className={`${primaryPageContainerClassName} pb-10 pt-6 sm:pt-9`}>
         <Card className="mx-auto max-w-xl rounded-3xl border-destructive/40">
           <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
             <p className="text-sm text-destructive">{error}</p>
@@ -517,31 +516,28 @@ export const FantasyLeaderboard = () => {
             </Button>
           </CardContent>
         </Card>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className={`${primaryPageContainerClassName} py-4`}>
+    <main className={`${primaryPageContainerClassName} pb-10 pt-6 sm:pt-9`}>
       <Card className='border-none shadow-none bg-transparent'>
-        <CardHeader className='px-0 pt-0'>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/80 p-3 shadow-sm backdrop-blur sm:p-4">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Trophy className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  FPL Vntrip
-                </p>
-                <h1 className="text-lg font-black tracking-tight">Bảng xếp hạng</h1>
-              </div>
+        <CardHeader className="p-0 pb-5 sm:pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">
+                Fantasy Premier League
+              </p>
+              <h1 className="text-[1.8rem] font-black leading-tight tracking-[-0.055em] sm:text-[2.6rem]">
+                Bảng xếp hạng
+              </h1>
             </div>
 
             <div className="flex items-center gap-2">
               {activeTab === "teams" ? (
-                <label className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-2.5 text-xs font-semibold shadow-sm">
-                  <span className="text-muted-foreground">GW</span>
+                <label className="inline-flex h-9 items-center gap-2 rounded-lg border bg-card px-2.5 text-xs font-semibold">
+                  <span className="text-muted-foreground">Gameweek</span>
                   {isLoading ? (
                     <span className="inline-block h-4 w-8 animate-pulse rounded bg-muted" />
                   ) : (
@@ -552,7 +548,7 @@ export const FantasyLeaderboard = () => {
                         const gameweek = Number(event.target.value);
                         setSelectedGW(gameweek === currentGW ? 0 : gameweek);
                       }}
-                      className="min-w-11 bg-transparent font-mono text-sm font-bold outline-none"
+                      className="min-w-10 bg-transparent text-sm font-extrabold focus-visible:outline-primary"
                     >
                       {Array.from({ length: currentGW }, (_, index) => currentGW - index).map((gw) => (
                         <option key={gw} value={gw}>
@@ -563,13 +559,13 @@ export const FantasyLeaderboard = () => {
                   )}
                 </label>
               ) : (
-                <span className="inline-flex h-9 items-center rounded-xl border bg-background px-2.5 font-mono text-sm font-bold shadow-sm">
+                <span className="inline-flex h-9 items-center rounded-lg border bg-card px-2.5 text-sm font-bold tabular-nums">
                   GW {currentGW || "—"}
                 </span>
               )}
               <button
                 onClick={reloadData}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 ${refreshLabel
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border bg-card transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 ${refreshLabel
                   ? "border-primary/40 bg-primary/5 text-primary"
                   : "text-muted-foreground"
                   }`}
@@ -588,22 +584,14 @@ export const FantasyLeaderboard = () => {
           </div>
         </CardHeader>
 
-        <CardContent className="px-0">
+        <CardContent className="p-0">
           <div
             role="tablist"
             aria-label="Chế độ bảng xếp hạng"
-            className="relative mb-4 grid grid-cols-2 rounded-xl border border-primary/20 bg-primary/[0.08] p-1 text-sm font-semibold"
+            className="mb-5 flex gap-5 border-b sm:mb-6 sm:gap-7"
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-1 left-1 top-1 rounded-lg bg-primary shadow-sm shadow-primary/20 transition-transform duration-300 ease-out motion-reduce:transition-none"
-              style={{
-                width: "calc((100% - 0.5rem) / 2)",
-                transform: `translateX(${activeTab === "managers" ? 100 : 0}%)`,
-              }}
-            />
             {([
-              ["teams", "Teams"],
+              ["teams", "Theo đội"],
               ["managers", "Managers"],
             ] as const).map(([tab, label]) => (
               <button
@@ -612,10 +600,7 @@ export const FantasyLeaderboard = () => {
                 role="tab"
                 aria-selected={activeTab === tab}
                 onClick={() => selectHomeTab(tab)}
-                className={`relative z-10 h-9 rounded-lg transition-colors duration-200 motion-reduce:transition-none ${activeTab === tab
-                  ? "text-primary-foreground"
-                  : "text-primary/65 hover:text-primary"
-                  }`}
+                className="fpl-view-tab h-10 px-1 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
               >
                 {label}
               </button>
@@ -671,152 +656,46 @@ export const FantasyLeaderboard = () => {
                 </div>
               )}
 
-              {activeTab === "teams" && teamStats.length > 0 && currentLeagueId === VNTRIP_LEAGUE_ID && (
-                <section className="mb-5 overflow-hidden rounded-3xl border bg-card shadow-[0_16px_34px_-30px_hsl(var(--foreground)/0.45)]">
-                  <div className="flex items-center justify-between gap-2 border-b bg-muted/35 px-3 py-2 text-xs sm:px-4">
-                    <span className="font-semibold text-muted-foreground">Matchday scoreboard</span>
-                    <div className="flex items-center gap-1.5">
-                      {canShowScenario && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setIsScenarioOpen(true)}
-                          className="h-7 rounded-lg border-sky-600 bg-sky-600 px-2 text-[10px] font-bold text-white shadow-sm hover:border-sky-700 hover:bg-sky-700 hover:text-white dark:border-sky-500 dark:bg-sky-500 dark:hover:border-sky-400 dark:hover:bg-sky-400 sm:px-2.5 sm:text-xs"
-                        >
-                          Phân tích
-                        </Button>
-                      )}
-                      <span className="rounded-full bg-background px-2 py-0.5 font-mono font-bold text-foreground shadow-sm">
-                        GW {selectedGameweek}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="relative grid grid-cols-2 divide-x">
-                    {teamStats.map((team) => {
-                      const shortName = getTeamShortName(team.name);
-                      const record = teamWeeklyData?.teamRecords[shortName];
-                      const colors = TEAM_COLORS[shortName];
-                      const pointShare = highestTeamPoints
-                        ? Math.max((team.totalPoints / highestTeamPoints) * 100, 8)
-                        : 0;
-
-                      return (
-                        <div
-                          key={team.name}
-                          className={`relative min-w-0 bg-gradient-to-br p-3 text-left sm:p-4 ${colors?.surface || "from-muted/60 to-transparent"}`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className={`truncate text-sm font-black tracking-tight sm:text-base ${colors?.text || team.color}`}>
-                                {team.name}
-                              </p>
-                              <p className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs">
-                                Đã chơi {team.totalPlayed}/{team.totalPlayedMax}
-                              </p>
-                            </div>
-                            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${colors?.bg || "bg-muted"} ${colors?.text || "text-foreground"}`}>
-                              {team.name.charAt(0)}
-                            </span>
-                          </div>
-                          <p className="mt-4 font-mono text-3xl font-black tracking-tight sm:text-4xl text-center">
-                            {team.totalPoints.toLocaleString()}
-                          </p>
-                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted/80">
-                            <span
-                              className={`block h-full rounded-full transition-[width] duration-500 ${colors?.bar || "bg-primary"}`}
-                              style={{ width: `${pointShare}%` }}
-                            />
-                          </div>
-                          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] font-semibold sm:text-xs">
-                            {record ? (
-                              <>
-                                <span className="font-mono">
-                                  <span className="text-emerald-600 dark:text-emerald-400">{record.wins}W</span>
-                                  <span className="mx-1 text-muted-foreground">·</span>
-                                  <span className="text-amber-600 dark:text-amber-400">{record.mid}H</span>
-                                  <span className="mx-1 text-muted-foreground">·</span>
-                                  <span className="text-destructive">{record.losses}L</span>
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedTeamDialog(shortName)}
-                                  aria-label="Xem lịch sử đối đầu"
-                                  title="Xem lịch sử đối đầu"
-                                  className="-mr-1 inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md px-1 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:text-xs"
-                                >
-                                  Lịch sử
-                                  <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                                </button>
-                              </>
-                            ) : (
-                              <span className="text-muted-foreground">Chưa có đối đầu</span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {teamStats.length === 2 && (
-                      <span
-                        className={`pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-9 min-w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full border bg-background px-1.5 font-mono text-xs font-black shadow-sm ${leadingTeamColor ?? ""}`}
-                        aria-label={
-                          leadingTeamIndex === null
-                            ? "Hai đội bằng điểm"
-                            : `${teamStats[leadingTeamIndex].name} dẫn ${teamPointGap} điểm`
-                        }
-                      >
-                        {leadingTeamIndex === 0 && <ChevronLeft className="h-3 w-3" aria-hidden />}
-                        {teamPointGap ? `+${teamPointGap}` : "="}
-                        {leadingTeamIndex === 1 && <ChevronRight className="h-3 w-3" aria-hidden />}
-                      </span>
-                    )}
-                  </div>
-                </section>
-              )}
-
               {activeTab === "teams" ? (
-                <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-                  <div className="flex flex-col gap-2 border-b bg-muted/25 p-2 sm:flex-row sm:items-center sm:justify-between sm:px-3">
-                    <div
-                      role="tablist"
-                      aria-label="Lọc theo đội"
-                      className="relative grid grid-cols-3 rounded-xl bg-muted p-1 text-xs font-semibold"
-                    >
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute bottom-1 left-1 top-1 rounded-lg bg-background shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none"
-                        style={{
-                          width: "calc((100% - 0.5rem) / 3)",
-                          transform: `translateX(${activeTeamFilterIndex * 100}%)`,
-                        }}
-                      />
-                      {TEAM_FILTERS.map(([filter, label]) => (
-                        <button
-                          key={filter}
-                          type="button"
-                          role="tab"
-                          aria-selected={teamFilter === filter}
-                          onClick={() => setTeamFilter(filter)}
-                          className={`relative z-10 h-8 rounded-lg px-3 transition-colors duration-200 motion-reduce:transition-none ${teamFilter === filter ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                        >
-                          {label}
-                        </button>
-                      ))}
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5">
+                  <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card">
+                    <div className="fpl-table-banner flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
+                      <h2 className="text-sm font-extrabold tracking-tight">Điểm Gameweek</h2>
+                      <span className="text-xs font-bold tabular-nums">
+                        {filteredLeaderboardData.length}/{leaderboardData.length} manager
+                      </span>
                     </div>
-                    <label className="relative hidden w-full max-w-xs md:block">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        type="search"
-                        value={managerQuery}
-                        onChange={(event) => setManagerQuery(event.target.value)}
-                        placeholder="Tìm manager hoặc đội..."
-                        className="h-8 w-full rounded-xl border bg-background pl-8 pr-3 text-xs outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="relative">
-
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2 sm:px-3">
+                      <div
+                        role="tablist"
+                        aria-label="Lọc theo đội"
+                        className="inline-flex gap-1 rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
+                      >
+                        {TEAM_FILTERS.map(([filter, label]) => (
+                          <button
+                            key={filter}
+                            type="button"
+                            role="tab"
+                            aria-selected={teamFilter === filter}
+                            onClick={() => setTeamFilter(filter)}
+                            className="fpl-team-filter h-8 rounded-md px-2.5 text-muted-foreground transition-colors hover:text-primary sm:px-3"
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      <label className="relative min-w-36 flex-1 sm:max-w-56">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="search"
+                          value={managerQuery}
+                          onChange={(event) => setManagerQuery(event.target.value)}
+                          aria-label="Tìm manager hoặc đội"
+                          placeholder="Tìm manager hoặc đội…"
+                          className="h-9 w-full rounded-lg border bg-card pl-8 pr-3 text-xs outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+                        />
+                      </label>
+                    </div>
 
                     {filteredLeaderboardData.length === 0 ? (
                       <div className="py-10 text-center text-sm text-muted-foreground">
@@ -825,8 +704,103 @@ export const FantasyLeaderboard = () => {
                     ) : (
                       <ManagerAccordionList managers={filteredLeaderboardData} />
                     )}
-                  </div>
-                </section>
+                  </section>
+                  {teamStats.length > 0 && currentLeagueId === VNTRIP_LEAGUE_ID && (
+                    <section className="fpl-matchday overflow-hidden rounded-xl border bg-card">
+                      <div className="fpl-matchday-title flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
+                        <h2 className="text-sm font-extrabold tracking-tight">Tỉ số theo đội</h2>
+                        <div className="flex items-center gap-1.5">
+                          {canShowScenario && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setIsScenarioOpen(true)}
+                              className="h-7 rounded-md border-white/25 bg-transparent px-2 text-[10px] font-bold text-white hover:bg-white/10 hover:text-white sm:text-xs"
+                            >
+                              Phân tích
+                            </Button>
+                          )}
+                          <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-bold tabular-nums text-white">
+                            GW {selectedGameweek}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 lg:grid-cols-1">
+                        {teamStats.map((team) => {
+                          const shortName = getTeamShortName(team.name);
+                          const record = teamWeeklyData?.teamRecords[shortName];
+                          const colors = TEAM_COLORS[shortName];
+                          const pointShare = highestTeamPoints
+                            ? Math.max((team.totalPoints / highestTeamPoints) * 100, 8)
+                            : 0;
+
+                          return (
+                            <div
+                              key={team.name}
+                              className={`fpl-matchday-team min-w-0 bg-gradient-to-br p-3 text-left sm:p-4 ${colors?.surface || "from-muted/60 to-transparent"}`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className={`truncate text-sm font-black tracking-tight sm:text-base ${colors?.text || team.color}`}>
+                                    {team.name}
+                                  </p>
+                                  <p className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs">
+                                    Đã chơi {team.totalPlayed}/{team.totalPlayedMax}
+                                  </p>
+                                </div>
+                                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${colors?.bg || "bg-muted"} ${colors?.text || "text-foreground"}`}>
+                                  {team.name.charAt(0)}
+                                </span>
+                              </div>
+                              <p className="mt-2 text-right text-3xl font-black leading-none tracking-[-0.05em] tabular-nums sm:text-4xl">
+                                {team.totalPoints.toLocaleString()}
+                              </p>
+                              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+                                <span
+                                  className={`block h-full rounded-full transition-[width] duration-500 ${colors?.bar || "bg-primary"}`}
+                                  style={{ width: `${pointShare}%` }}
+                                />
+                              </div>
+                              <div className="mt-3 flex items-center justify-between gap-2 text-[10px] font-semibold sm:text-xs">
+                                {record ? (
+                                  <>
+                                    <span className="font-mono">
+                                      <span className="text-emerald-600 dark:text-emerald-400">{record.wins}W</span>
+                                      <span className="mx-1 text-muted-foreground">·</span>
+                                      <span className="text-amber-600 dark:text-amber-400">{record.mid}H</span>
+                                      <span className="mx-1 text-muted-foreground">·</span>
+                                      <span className="text-destructive">{record.losses}L</span>
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedTeamDialog(shortName)}
+                                      aria-label="Xem lịch sử đối đầu"
+                                      title="Xem lịch sử đối đầu"
+                                      className="-mr-1 inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md px-1 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:text-xs"
+                                    >
+                                      Lịch sử
+                                      <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                                    </button>
+                                  </>
+                                ) : (
+                                  <span className="text-muted-foreground">Chưa có đối đầu</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {teamStats.length === 2 && (
+                        <p className={`border-t bg-muted/40 px-3 py-2 text-center text-xs font-extrabold tabular-nums ${leadingTeamColor ?? ""}`}>
+                          {leadingTeamIndex === null
+                            ? "Hai đội bằng điểm"
+                            : `${teamStats[leadingTeamIndex].name} dẫn ${teamPointGap} điểm`}
+                        </p>
+                      )}
+                    </section>
+                  )}
+                </div>
               ) : (
                 <ManagerLeagueLeaderboard
                   managers={leaderboardData}
@@ -1132,6 +1106,6 @@ export const FantasyLeaderboard = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </main>
   );
 };

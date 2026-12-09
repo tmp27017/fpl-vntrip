@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ChevronRight, Trophy } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { FplTopLeaguesTab } from "@/components/fpl-top-leagues-tab";
 import { ManagerGameweekStats } from "@/components/manager-gameweek-stats";
@@ -27,8 +27,8 @@ function getRankClass(rank: number, isLast: boolean) {
 }
 
 function getRowClass(rank: number, isLast: boolean) {
-  if (rank === 1) return "border-l-2 border-l-amber-500 bg-amber-500/[0.07] dark:bg-amber-500/[0.1]";
-  if (isLast) return "border-l-2 border-l-rose-500 bg-rose-500/[0.06] dark:bg-rose-500/[0.1]";
+  if (rank === 1) return "fpl-manager-highlight border-l-2 border-l-amber-500 bg-amber-500/[0.07] dark:bg-amber-500/[0.1]";
+  if (isLast) return "fpl-manager-highlight border-l-2 border-l-rose-500 bg-rose-500/[0.06] dark:bg-rose-500/[0.1]";
   return "";
 }
 
@@ -47,34 +47,29 @@ export function ManagerLeagueLeaderboard({
     : "Chưa có Gameweek hoàn tất";
 
   return (
-    <section className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] overflow-clip rounded-2xl border bg-card shadow-sm md:scroll-mt-4">
-      <div className="flex flex-col gap-3 border-b bg-muted/25 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Trophy className="h-4 w-4" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-sm font-black tracking-tight sm:text-base">Managers</h2>
-            <p className="truncate text-[10px] text-muted-foreground sm:text-xs">
-              {view === "standings"
-                ? `Theo tổng điểm mùa · ${rankedManagers.length} manager · GW ${currentGameweek}`
-                : view === "gameweek-stats"
-                  ? `Nhất & Bét tuần · ${gameweekRange}`
-                  : "Top 50 Overall & Vietnam"}
-            </p>
-          </div>
-        </div>
+    <section className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] fpl-table-panel overflow-clip rounded-xl border bg-card">
+      <div className="fpl-table-banner px-3 py-3 sm:px-4">
+        <h2 className="text-sm font-extrabold tracking-tight sm:text-base">Managers</h2>
+        <p className="truncate text-xs font-medium">
+          {view === "standings"
+            ? `Theo tổng điểm mùa · ${rankedManagers.length} manager · GW ${currentGameweek}`
+            : view === "gameweek-stats"
+              ? `Nhất & Bét tuần · ${gameweekRange}`
+              : "Top 50 Overall & Vietnam"}
+        </p>
+      </div>
+      <div className="border-b px-3 py-2 sm:px-4">
         <div
           role="tablist"
           aria-label="Chế độ xem manager"
-          className="grid w-full shrink-0 grid-cols-3 rounded-xl bg-muted p-1 text-[11px] font-bold sm:w-auto"
+          className="inline-grid w-full grid-cols-3 gap-1 rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold sm:w-auto"
         >
           <button
             type="button"
             role="tab"
             aria-selected={view === "standings"}
             onClick={() => setView("standings")}
-            className={`rounded-lg px-2.5 py-1.5 transition-colors ${view === "standings" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className="fpl-team-filter rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:text-primary"
           >
             Bảng xếp hạng
           </button>
@@ -83,7 +78,7 @@ export function ManagerLeagueLeaderboard({
             role="tab"
             aria-selected={view === "gameweek-stats"}
             onClick={() => setView("gameweek-stats")}
-            className={`rounded-lg px-2.5 py-1.5 transition-colors ${view === "gameweek-stats" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className="fpl-team-filter rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:text-primary"
           >
             Nhất &amp; Bét GW
           </button>
@@ -92,7 +87,7 @@ export function ManagerLeagueLeaderboard({
             role="tab"
             aria-selected={view === "top-fpl"}
             onClick={() => setView("top-fpl")}
-            className={`rounded-lg px-2.5 py-1.5 transition-colors ${view === "top-fpl" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className="fpl-team-filter rounded-md px-2.5 py-2 text-muted-foreground transition-colors hover:text-primary"
           >
             Top FPL
           </button>
@@ -112,15 +107,15 @@ export function ManagerLeagueLeaderboard({
           Chưa có dữ liệu manager.
         </p>
       ) : (
-        <div role="table" aria-label="Bảng xếp hạng manager theo tổng điểm">
+        <div className="fpl-manager-table" role="table" aria-label="Bảng xếp hạng manager theo tổng điểm">
           <div
             role="row"
-            className="grid grid-cols-[34px_minmax(0,1fr)_44px_56px] items-center gap-2 border-b bg-muted/20 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground sm:grid-cols-[42px_minmax(0,1fr)_64px_76px] sm:px-4 sm:text-[10px]"
+            className="grid grid-cols-[34px_minmax(0,1fr)_44px_56px] items-center gap-2 border-b bg-muted px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground sm:grid-cols-[42px_minmax(0,1fr)_64px_76px] sm:px-4 sm:text-[10px]"
           >
             <span>Hạng</span>
             <span>Manager</span>
             <span className="text-right">GW</span>
-            <span className="text-right">Total</span>
+            <span className="text-right">Tổng</span>
           </div>
 
           {rankedManagers.map((manager, index) => {
@@ -138,7 +133,7 @@ export function ManagerLeagueLeaderboard({
                 onClick={() => {
                   setSelectedEntryId(manager.entry);
                 }}
-                className={`group grid min-h-[61px] w-full grid-cols-[34px_minmax(0,1fr)_44px_56px] items-center gap-2 border-b px-3 py-2.5 text-left transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset last:border-b-0 sm:grid-cols-[42px_minmax(0,1fr)_64px_76px] sm:px-4 ${getRowClass(manager.leagueRank, isLast)}`}
+                className={`group grid min-h-[54px] w-full grid-cols-[34px_minmax(0,1fr)_44px_56px] items-center gap-2 border-b px-3 py-2.5 text-left transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset last:border-b-0 sm:grid-cols-[42px_minmax(0,1fr)_64px_76px] sm:px-4 ${getRowClass(manager.leagueRank, isLast)}`}
               >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-black sm:h-8 sm:w-8 sm:text-xs ${getRankClass(manager.leagueRank, isLast)}`}
@@ -196,7 +191,7 @@ export function ManagerLeagueLeaderboard({
               <p className="text-right font-mono text-xs font-bold text-foreground sm:text-sm">
                 {manager.eventTotal.toLocaleString()}
               </p>
-              <p className="text-right font-mono text-sm font-black tracking-tight text-emerald-700 dark:text-emerald-400 sm:text-base">
+              <p className="text-right font-mono text-sm font-black tracking-tight text-primary sm:text-base">
                 {manager.totalPoint.toLocaleString()}
               </p>
               </button>

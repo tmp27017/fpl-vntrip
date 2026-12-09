@@ -375,7 +375,7 @@ export function ManagerGameweekStats({
       : "Chưa có Gameweek hoàn tất";
 
   const table = (
-    <div role="table" aria-label="Thống kê Nhất tuần và Bét tuần của manager">
+    <div className="fpl-manager-table" role="table" aria-label="Thống kê Nhất tuần và Bét tuần của manager">
       <div
         role="row"
         className="grid grid-cols-[30px_minmax(0,1fr)_62px_62px] items-center gap-2 border-b bg-muted/20 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground sm:grid-cols-[42px_minmax(0,1fr)_100px_100px] sm:px-4 sm:text-[10px]"
@@ -405,7 +405,7 @@ export function ManagerGameweekStats({
               type="button"
               onClick={() => setSelectedEntryId(manager.entry)}
               className={cn(
-                "group grid min-h-[60px] w-full grid-cols-[30px_minmax(0,1fr)_62px_62px] items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset sm:grid-cols-[42px_minmax(0,1fr)_100px_100px] sm:px-4",
+                "group grid min-h-[54px] w-full grid-cols-[30px_minmax(0,1fr)_62px_62px] items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset sm:grid-cols-[42px_minmax(0,1fr)_100px_100px] sm:px-4",
                 isFirstWeekLeader && "bg-amber-500/[0.035]",
                 isLastWeekLeader && !isFirstWeekLeader && "bg-rose-500/[0.035]",
               )}
