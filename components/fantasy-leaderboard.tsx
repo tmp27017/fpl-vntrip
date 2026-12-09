@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Check, ChevronRight, RefreshCw, Search, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -80,24 +81,23 @@ const calculateTeamStats = (entries: LeaderboardEntry[]): TeamStats[] => {
   // Keep the TEAMS order (Vinno left, Americano right) - no sorting by points.
 };
 
-// Team color mapping
-const TEAM_COLORS: Record<string, {
+const TEAM_STYLES: Record<string, {
   text: string;
-  bg: string;
+  flag: { src: string; alt: string; height: number };
   border: string;
   bar: string;
   surface: string;
 }> = {
   Vinno: {
     text: "text-red-700 dark:text-red-300",
-    bg: "bg-red-500/10",
+    flag: { src: "/vietnam-flag.png", alt: "Cờ Việt Nam", height: 53 },
     border: "border-red-500/30",
     bar: "bg-red-500",
     surface: "from-red-500/[0.12] via-transparent to-transparent",
   },
   Americano: {
     text: "text-violet-700 dark:text-violet-300",
-    bg: "bg-violet-500/10",
+    flag: { src: "/usa-flag.png", alt: "Cờ Mỹ", height: 42 },
     border: "border-violet-500/30",
     bar: "bg-violet-500",
     surface: "from-violet-500/[0.12] via-transparent to-transparent",
@@ -461,7 +461,7 @@ export const FantasyLeaderboard = () => {
       : null;
   const leadingTeamColor =
     leadingTeamIndex !== null
-      ? TEAM_COLORS[getTeamShortName(teamStats[leadingTeamIndex].name)]?.text
+      ? TEAM_STYLES[getTeamShortName(teamStats[leadingTeamIndex].name)]?.text
       : undefined;
   const selectedGameweek = selectedGW || currentGW;
   const teamLiveScenarios = useMemo(
@@ -683,7 +683,7 @@ export const FantasyLeaderboard = () => {
                         {teamStats.map((team) => {
                           const shortName = getTeamShortName(team.name);
                           const record = teamWeeklyData?.teamRecords[shortName];
-                          const colors = TEAM_COLORS[shortName];
+                          const colors = TEAM_STYLES[shortName];
                           const pointShare = highestTeamPoints
                             ? Math.max((team.totalPoints / highestTeamPoints) * 100, 8)
                             : 0;
@@ -702,9 +702,18 @@ export const FantasyLeaderboard = () => {
                                     Đã chơi {team.totalPlayed}/{team.totalPlayedMax}
                                   </p>
                                 </div>
-                                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${colors?.bg || "bg-muted"} ${colors?.text || "text-foreground"}`}>
-                                  {team.name.charAt(0)}
-                                </span>
+                                {colors && (
+                                  <span className="grid h-7 w-8 shrink-0 place-items-center">
+                                    <Image
+                                      src={colors.flag.src}
+                                      alt={colors.flag.alt}
+                                      width={80}
+                                      height={colors.flag.height}
+                                      className="h-auto w-8 rounded-sm ring-1 ring-black/10 dark:ring-white/15"
+                                      unoptimized
+                                    />
+                                  </span>
+                                )}
                               </div>
                               <p className="mt-2 text-right text-3xl font-black leading-none tracking-[-0.05em] tabular-nums sm:text-4xl">
                                 {team.totalPoints.toLocaleString()}
@@ -857,7 +866,7 @@ export const FantasyLeaderboard = () => {
                   {teamLiveScenarios.slice(0, 2).flatMap((team, index) => {
                     const teamSummary = (
                       <div key={team.name} className={index === 1 ? "min-w-0 text-right" : "min-w-0"}>
-                        <p className={`truncate text-xs font-black ${TEAM_COLORS[team.name]?.text ?? "text-foreground"}`}>
+                        <p className={`truncate text-xs font-black ${TEAM_STYLES[team.name]?.text ?? "text-foreground"}`}>
                           {team.name}
                         </p>
                         <p className="mt-0.5 font-mono text-2xl font-black tracking-tight">
@@ -889,7 +898,7 @@ export const FantasyLeaderboard = () => {
                           className="inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-[11px]"
                         >
                           <span className="font-bold">{player.name}</span>
-                          <span className={`font-mono font-bold ${TEAM_COLORS[player.team]?.text ?? ""}`}>
+                          <span className={`font-mono font-bold ${TEAM_STYLES[player.team]?.text ?? ""}`}>
                             {player.team} +{player.difference}
                           </span>
                         </li>
@@ -926,7 +935,7 @@ export const FantasyLeaderboard = () => {
                       }}
                       className={`relative z-10 min-w-0 rounded-lg px-3 py-2 text-xs font-black transition-colors duration-200 motion-reduce:transition-none ${isActive ? "" : "text-muted-foreground hover:text-foreground"}`}
                     >
-                      <span className={`truncate ${isActive ? TEAM_COLORS[team.name]?.text ?? "text-foreground" : ""}`}>
+                      <span className={`truncate ${isActive ? TEAM_STYLES[team.name]?.text ?? "text-foreground" : ""}`}>
                         {team.name}
                       </span>
                     </button>
@@ -939,7 +948,7 @@ export const FantasyLeaderboard = () => {
               <section className="rounded-2xl border bg-card p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className={`truncate text-sm font-black ${TEAM_COLORS[activeScenarioTeam.name]?.text ?? "text-foreground"}`}>
+                    <h3 className={`truncate text-sm font-black ${TEAM_STYLES[activeScenarioTeam.name]?.text ?? "text-foreground"}`}>
                       {activeScenarioTeam.name}
                     </h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -1038,7 +1047,7 @@ export const FantasyLeaderboard = () => {
               className="mb-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border bg-muted/30 px-4 py-3"
             >
               <div className="min-w-0">
-                <p className={`truncate text-xs font-bold ${TEAM_COLORS[headToHead.left]?.text ?? ""}`}>{headToHead.left}</p>
+                <p className={`truncate text-xs font-bold ${TEAM_STYLES[headToHead.left]?.text ?? ""}`}>{headToHead.left}</p>
                 <p className="font-mono text-2xl font-black">{headToHead.leftWins}</p>
               </div>
               <p className="text-center text-[11px] leading-tight text-muted-foreground">
@@ -1046,7 +1055,7 @@ export const FantasyLeaderboard = () => {
                 {headToHead.draws > 0 && <><br />{headToHead.draws} hòa</>}
               </p>
               <div className="min-w-0 text-right">
-                <p className={`truncate text-xs font-bold ${TEAM_COLORS[headToHead.right]?.text ?? ""}`}>{headToHead.right}</p>
+                <p className={`truncate text-xs font-bold ${TEAM_STYLES[headToHead.right]?.text ?? ""}`}>{headToHead.right}</p>
                 <p className="font-mono text-2xl font-black">{headToHead.rightWins}</p>
               </div>
             </section>
@@ -1063,9 +1072,9 @@ export const FantasyLeaderboard = () => {
                   className="grid grid-cols-[40px_minmax(0,1fr)_40px_minmax(0,1fr)] items-center gap-1 border-b bg-muted/35 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
                 >
                   <span>GW</span>
-                  <span className={TEAM_COLORS[headToHead.left]?.text}>{headToHead.left}</span>
+                  <span className={TEAM_STYLES[headToHead.left]?.text}>{headToHead.left}</span>
                   <span />
-                  <span className={`text-right ${TEAM_COLORS[headToHead.right]?.text ?? ""}`}>{headToHead.right}</span>
+                  <span className={`text-right ${TEAM_STYLES[headToHead.right]?.text ?? ""}`}>{headToHead.right}</span>
                 </div>
 
                 {headToHead.weeks.map((week) => {
