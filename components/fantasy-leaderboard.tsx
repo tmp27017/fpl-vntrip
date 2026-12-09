@@ -658,55 +658,8 @@ export const FantasyLeaderboard = () => {
 
               {activeTab === "teams" ? (
                 <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5">
-                  <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card">
-                    <div className="fpl-table-banner flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
-                      <h2 className="text-sm font-extrabold tracking-tight">Điểm Gameweek</h2>
-                      <span className="text-xs font-bold tabular-nums">
-                        {filteredLeaderboardData.length}/{leaderboardData.length} manager
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2 sm:px-3">
-                      <div
-                        role="tablist"
-                        aria-label="Lọc theo đội"
-                        className="inline-flex gap-1 rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
-                      >
-                        {TEAM_FILTERS.map(([filter, label]) => (
-                          <button
-                            key={filter}
-                            type="button"
-                            role="tab"
-                            aria-selected={teamFilter === filter}
-                            onClick={() => setTeamFilter(filter)}
-                            className="fpl-team-filter h-8 rounded-md px-2.5 text-muted-foreground transition-colors hover:text-primary sm:px-3"
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                      <label className="relative min-w-36 flex-1 sm:max-w-56">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <input
-                          type="search"
-                          value={managerQuery}
-                          onChange={(event) => setManagerQuery(event.target.value)}
-                          aria-label="Tìm manager hoặc đội"
-                          placeholder="Tìm manager hoặc đội…"
-                          className="h-9 w-full rounded-lg border bg-card pl-8 pr-3 text-xs outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-                        />
-                      </label>
-                    </div>
-
-                    {filteredLeaderboardData.length === 0 ? (
-                      <div className="py-10 text-center text-sm text-muted-foreground">
-                        Không tìm thấy manager phù hợp.
-                      </div>
-                    ) : (
-                      <ManagerAccordionList managers={filteredLeaderboardData} />
-                    )}
-                  </section>
                   {teamStats.length > 0 && currentLeagueId === VNTRIP_LEAGUE_ID && (
-                    <section className="fpl-matchday overflow-hidden rounded-xl border bg-card">
+                    <section className="fpl-matchday overflow-hidden rounded-xl border bg-card lg:order-last">
                       <div className="fpl-matchday-title flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
                         <h2 className="text-sm font-extrabold tracking-tight">Tỉ số theo đội</h2>
                         <div className="flex items-center gap-1.5">
@@ -800,6 +753,53 @@ export const FantasyLeaderboard = () => {
                       )}
                     </section>
                   )}
+                  <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card">
+                    <div className="fpl-table-banner flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
+                      <h2 className="text-sm font-extrabold tracking-tight">Điểm Gameweek</h2>
+                      <span className="text-xs font-bold tabular-nums">
+                        {filteredLeaderboardData.length}/{leaderboardData.length} manager
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2 sm:px-3">
+                      <div
+                        role="tablist"
+                        aria-label="Lọc theo đội"
+                        className="inline-flex gap-1 rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
+                      >
+                        {TEAM_FILTERS.map(([filter, label]) => (
+                          <button
+                            key={filter}
+                            type="button"
+                            role="tab"
+                            aria-selected={teamFilter === filter}
+                            onClick={() => setTeamFilter(filter)}
+                            className="fpl-team-filter h-8 rounded-md px-2.5 text-muted-foreground transition-colors hover:text-primary sm:px-3"
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      <label className="relative min-w-36 flex-1 sm:max-w-56">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="search"
+                          value={managerQuery}
+                          onChange={(event) => setManagerQuery(event.target.value)}
+                          aria-label="Tìm manager hoặc đội"
+                          placeholder="Tìm manager hoặc đội…"
+                          className="h-9 w-full rounded-lg border bg-card pl-8 pr-3 text-xs outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+                        />
+                      </label>
+                    </div>
+
+                    {filteredLeaderboardData.length === 0 ? (
+                      <div className="py-10 text-center text-sm text-muted-foreground">
+                        Không tìm thấy manager phù hợp.
+                      </div>
+                    ) : (
+                      <ManagerAccordionList managers={filteredLeaderboardData} />
+                    )}
+                  </section>
                 </div>
               ) : (
                 <ManagerLeagueLeaderboard

@@ -49,7 +49,7 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
 
 function ScoreboardSkeleton() {
   return (
-    <section className="fpl-matchday overflow-hidden rounded-xl border bg-card">
+    <section className="fpl-matchday overflow-hidden rounded-xl border bg-card lg:order-last">
       <div className="fpl-matchday-title px-3 py-3 text-sm font-extrabold sm:px-4">Tỉ số theo đội</div>
       <div className="grid grid-cols-2 lg:grid-cols-1">
         {[0, 1].map((team) => (
@@ -82,8 +82,8 @@ export function FantasyLeaderboardContentSkeleton({
       className={showTeams ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5" : undefined}
     >
       <span className="sr-only">Đang tải bảng xếp hạng</span>
-      <StandingsSkeleton showHits={showTeams} />
       {showTeams && <ScoreboardSkeleton />}
+      <StandingsSkeleton showHits={showTeams} />
     </div>
   );
 }
