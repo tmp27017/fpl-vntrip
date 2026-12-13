@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Check, ChevronRight, RefreshCw, Search, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { PlayerPointsTable } from '@/components/player-points-table';
 import { ManagerAccordionList } from './ui/manager-accordion-list';
 import { Button } from './ui/button';
 import {
@@ -34,7 +35,7 @@ const ManagerLeagueLeaderboard = dynamic(
 );
 
 type TeamFilter = "all" | "Vinno" | "Americano";
-type HomeTab = "teams" | "managers";
+type HomeTab = "teams" | "managers" | "players";
 
 const TEAM_FILTERS: ReadonlyArray<readonly [TeamFilter, string]> = [
   ["all", "Tất cả"],
@@ -296,8 +297,8 @@ export const FantasyLeaderboard = () => {
     CURRENT_PHASE,
     0,
   )?.data;
-  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>(
-    () => initialData?.entries ?? [],
+  const [{ entries: leaderboardData, gameweek: dataGameweek }, setLeaderboardData] = useState(
+    () => ({ entries: initialData?.entries ?? [], gameweek: initialData?.currentGW ?? 0 }),
   );
   const [teamStats, setTeamStats] = useState<TeamStats[]>(
     () => (initialData ? calculateTeamStats(initialData.entries) : []),
@@ -361,7 +362,7 @@ export const FantasyLeaderboard = () => {
     );
 
     const applyResult = (result: Awaited<ReturnType<typeof loadFantasyLeaderboardData>>) => {
-      setLeaderboardData(result.entries);
+      setLeaderboardData({ entries: result.entries, gameweek: selectedGW || result.currentGW });
       setCurrentGW(result.currentGW);
       setTeamStats(calculateTeamStats(result.entries));
       setTeamWeeklyData(result.teamWeeklyData ?? null);
@@ -535,7 +536,7 @@ export const FantasyLeaderboard = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              {activeTab === "teams" ? (
+              {activeTab !== "managers" ? (
                 <label className="inline-flex h-9 items-center gap-2 rounded-lg border bg-card px-2.5 text-xs font-semibold">
                   <span className="text-muted-foreground">Gameweek</span>
                   {isLoading ? (
@@ -593,6 +594,7 @@ export const FantasyLeaderboard = () => {
             {([
               ["teams", "Theo đội"],
               ["managers", "Managers"],
+              ["players", "Điểm cầu thủ"],
             ] as const).map(([tab, label]) => (
               <button
                 key={tab}
@@ -624,7 +626,7 @@ export const FantasyLeaderboard = () => {
             </div>
           )}
           {isLoading && !hasLoadedData ? (
-            <FantasyLeaderboardContentSkeleton activeTab={activeTab} />
+            <FantasyLeaderboardContentSkeleton activeTab={activeTab === "managers" ? "managers" : "teams"} />
           ) : (
             <>
               {error && (
@@ -810,6 +812,8 @@ export const FantasyLeaderboard = () => {
                     )}
                   </section>
                 </div>
+              ) : activeTab === "players" ? (
+                <PlayerPointsTable entries={leaderboardData} gameweek={dataGameweek} />
               ) : (
                 <ManagerLeagueLeaderboard
                   managers={leaderboardData}
