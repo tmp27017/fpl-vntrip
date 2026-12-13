@@ -1,13 +1,15 @@
 /**
- * Exact win / draw probability for the two-team GW matchup.
+ * Win / draw estimate for the two-team GW matchup.
  *
  * Final difference  D = (pointsA − pointsB) + Σ_p (wA_p − wB_p) · X_p
  * where X_p is the points player p still scores and w are the summed effective
  * multipliers of p in each team. Players owned equally by both teams cancel out.
  *
- * Each X_p gets a discrete distribution (0..MAX points); the distribution of D is
- * obtained by exact convolution - deterministic, no random sampling.
+ * Each X_p gets a discrete distribution (0..MAX points). We treat outcomes for
+ * different players as independent and convolve them without random sampling.
  */
+
+import type { LeaderboardEntry } from "@/types/fantasy";
 
 /** Points from a full fixture when the player plays (cap per fixture). */
 const MAX_POINTS_PER_FIXTURE = 25;
@@ -52,6 +54,26 @@ export type WinProbability = {
   keyPlayers: KeyPlayer[];
 };
 
+export function getProjectedScoringWeights(entry: LeaderboardEntry): Map<number, number> {
+  const captain = entry.picks.find((pick) => pick.is_captain);
+  const captainAbsent = captain !== undefined &&
+    (captain.stats?.minutes ?? 0) === 0 &&
+    (captain.allFixturesFinished ?? (
+      captain.explain.length > 0 && captain.explain.every((fixture) => fixture.finished_provisional === true)
+    ));
+  const captainWeight = entry.activeChip === "3xc" ? 3 : 2;
+  const isBenchBoost = entry.activeChip === "bboost";
+
+  return new Map(entry.picks.map((pick) => {
+    if (pick.position > 11) {
+      return [pick.element, isBenchBoost || pick.isAutoSubIn ? 1 : 0];
+    }
+    if (pick.is_captain) return [pick.element, captainAbsent ? 0 : captainWeight];
+    if (pick.is_vice_captain && captainAbsent) return [pick.element, captainWeight];
+    return [pick.element, pick.multiplier ?? 1];
+  }));
+}
+
 function poissonPmf(lambda: number, maxK: number): number[] {
   const pmf: number[] = [];
   let term = Math.exp(-lambda);
@@ -95,8 +117,7 @@ export function lambdaForMean(mean: number): number {
 }
 
 /** Points distribution of one full fixture given that the player plays. */
-function fullFixturePmf(mean: number): number[] {
-  const lambda = lambdaForMean(mean);
+function fullFixturePmf(mean: number, lambda: number): number[] {
   // Low expectations (< 1.78): only appearance points, P(2 pts) lowered to match.
   const pFull = lambda > 0 ? P_FULL_APPEARANCE : Math.min(Math.max(mean - 1, 0), 1);
   const appearance = [0, 1 - pFull, pFull];
@@ -118,8 +139,7 @@ function fullFixturePmf(mean: number): number[] {
 }
 
 /** Points still to come in a fixture in progress (only goal/assist returns). */
-function liveFixturePmf(mean: number, remaining: number): number[] {
-  const lambda = lambdaForMean(mean) * Math.min(Math.max(remaining, 0), 1);
+function liveFixturePmf(lambda: number): number[] {
   const pmf = new Array<number>(MAX_RETURN_EVENTS * POINTS_PER_RETURN + 1).fill(0);
   poissonPmf(lambda, MAX_RETURN_EVENTS).forEach((p, events) => {
     pmf[events * POINTS_PER_RETURN] += p;
@@ -129,16 +149,23 @@ function liveFixturePmf(mean: number, remaining: number): number[] {
 
 /** Distribution of all points the player still scores this GW. */
 export function playerPointsPmf(player: ProbabilityPlayer): number[] {
-  let notStarted = [1];
-  for (let fixture = 0; fixture < player.notStartedFixtures; fixture += 1) {
-    notStarted = convolve(notStarted, fullFixturePmf(player.meanPerFixture));
-  }
+  const lambda = lambdaForMean(player.meanPerFixture);
   const availability = Math.min(Math.max(player.availability, 0), 1);
-  let pmf = notStarted.map((p, points) => p * availability + (points === 0 ? 1 - availability : 0));
+  let pmf = [1];
 
-  player.liveRemaining.forEach((remaining) => {
-    pmf = convolve(pmf, liveFixturePmf(player.meanPerFixture, remaining));
-  });
+  if (availability > 0 && player.notStartedFixtures > 0) {
+    const fixturePmf = fullFixturePmf(player.meanPerFixture, lambda);
+    pmf = fixturePmf;
+    for (let fixture = 1; fixture < player.notStartedFixtures; fixture += 1) {
+      pmf = convolve(pmf, fixturePmf);
+    }
+    pmf = pmf.map((p, points) => p * availability + (points === 0 ? 1 - availability : 0));
+  }
+
+  for (const remaining of player.liveRemaining) {
+    const remainingLambda = lambda * Math.min(Math.max(remaining, 0), 1);
+    if (remainingLambda > 0) pmf = convolve(pmf, liveFixturePmf(remainingLambda));
+  }
   return pmf;
 }
 
@@ -159,7 +186,7 @@ export function computeWinProbability(
 ): WinProbability {
   // Distribution of D stored as an array over [low, low + length).
   let low = Math.round(currentA - currentB);
-  let distribution = [1];
+  let distribution = new Float64Array([1]);
   const keyPlayers: KeyPlayer[] = [];
 
   players.forEach((player) => {
@@ -167,17 +194,25 @@ export function computeWinProbability(
     if (difference === 0) return;
     const pmf = playerPointsPmf(player);
 
-    const span = Math.abs(difference) * (pmf.length - 1);
-    const next = new Array<number>(distribution.length + span).fill(0);
-    const shift = difference < 0 ? span : 0; // keep indices non-negative
-    distribution.forEach((pD, index) => {
-      if (pD < 1e-15) return;
-      pmf.forEach((pX, points) => {
-        if (pX === 0) return;
-        next[index + shift + difference * points] += pD * pX;
-      });
+    const outcomes: { delta: number; probability: number }[] = [];
+    pmf.forEach((probability, points) => {
+      if (probability > 0) outcomes.push({ delta: difference * points, probability });
     });
-    low -= shift;
+    const firstDelta = outcomes[0].delta;
+    const lastDelta = outcomes[outcomes.length - 1].delta;
+    const minimum = Math.min(firstDelta, lastDelta);
+    const span = Math.abs(lastDelta - firstDelta);
+    low += minimum;
+    if (span === 0) return;
+
+    const next = new Float64Array(distribution.length + span);
+    for (let index = 0; index < distribution.length; index += 1) {
+      const probability = distribution[index];
+      if (probability === 0) continue;
+      for (const outcome of outcomes) {
+        next[index + outcome.delta - minimum] += probability * outcome.probability;
+      }
+    }
     distribution = next;
 
     keyPlayers.push({

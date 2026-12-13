@@ -23,7 +23,7 @@ import {
 } from '@/types/fantasy';
 import { VNTRIP_LEAGUE_ID, CURRENT_PHASE } from '@/lib/fpl-config';
 import { primaryPageContainerClassName } from "@/lib/page-layout";
-import { computeWinProbability, type ProbabilityPlayer } from "@/lib/win-probability";
+import { computeWinProbability, getProjectedScoringWeights, type ProbabilityPlayer } from "@/lib/win-probability";
 import {
   getCachedFantasyLeaderboardData,
   loadFantasyLeaderboardData,
@@ -191,25 +191,21 @@ function calculateTeamLiveScenarios(entries: LeaderboardEntry[]): TeamLiveScenar
     let remainingScoringSlots = 0;
 
     members.forEach((member) => {
-      const isBenchBoost = member.activeChip === 'bboost';
+      const scoringWeights = getProjectedScoringWeights(member);
 
       member.picks.forEach((pick) => {
+        const effectiveWeight = scoringWeights.get(pick.element) ?? 0;
+        if (effectiveWeight === 0) return;
+
         const open = getOpenFixtures(pick);
         if (open.notStarted.length === 0 && open.liveRemaining.length === 0) return;
 
-        const canScore =
-          isBenchBoost || pick.position <= 11 || pick.isAutoSubIn === true;
-
-        if (!canScore) return;
-
         remainingScoringSlots += 1;
         const existing = playerMap.get(pick.element);
-        // Effective multiplier from the API (2/3 for captain, 1 otherwise).
-        const effectiveWeight = pick.multiplier ?? 1;
 
         if (existing) {
           existing.copies += 1;
-          if (pick.is_captain) existing.captainCopies += 1;
+          if (effectiveWeight > 1) existing.captainCopies += 1;
           existing.effectiveWeight += effectiveWeight;
           return;
         }
@@ -218,7 +214,7 @@ function calculateTeamLiveScenarios(entries: LeaderboardEntry[]): TeamLiveScenar
           element: pick.element,
           name: pick.elementName ?? 'Không rõ cầu thủ',
           copies: 1,
-          captainCopies: pick.is_captain ? 1 : 0,
+          captainCopies: effectiveWeight > 1 ? 1 : 0,
           effectiveWeight,
           availability: getAvailability(pick),
           notStartedFixtures: open.notStarted.length,
@@ -248,7 +244,7 @@ type ComebackAnalysis = {
   keyPlayers: { element: number; name: string; team: string; difference: number }[];
 };
 
-/** Exact win / draw probability of the two teams (see lib/win-probability). */
+/** Estimate win and draw chances from the points each team can still score. */
 function analyseMatchup(teams: TeamLiveScenario[]): ComebackAnalysis | null {
   if (teams.length !== 2) return null;
   const [teamA, teamB] = teams;
@@ -472,11 +468,16 @@ export const FantasyLeaderboard = () => {
   const hasRemainingFixture = teamLiveScenarios.some(
     (team) => team.remainingScoringSlots > 0,
   );
+  const hasCompleteMatchup = TEAMS.every(({ entries }) =>
+    entries.every((id) => leaderboardData.some((member) => member.entry === id)),
+  );
   const canShowScenario =
     selectedGameweek === currentGW && hasRemainingFixture && teamLiveScenarios.length === 2;
   const comebackAnalysis = useMemo(
-    () => (isScenarioOpen && hasRemainingFixture ? analyseMatchup(teamLiveScenarios) : null),
-    [isScenarioOpen, hasRemainingFixture, teamLiveScenarios],
+    () => (isScenarioOpen && hasRemainingFixture && hasCompleteMatchup
+      ? analyseMatchup(teamLiveScenarios)
+      : null),
+    [isScenarioOpen, hasRemainingFixture, hasCompleteMatchup, teamLiveScenarios],
   );
   const activeScenarioTeam =
     teamLiveScenarios.find((team) => team.name === selectedScenarioTeam) ??
@@ -858,6 +859,11 @@ export const FantasyLeaderboard = () => {
             </DialogHeader>
           </div>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:py-4">
+            {!hasCompleteMatchup && (
+              <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                Chưa đủ dữ liệu đội hình để ước tính xác suất thắng.
+              </p>
+            )}
             {comebackAnalysis && (
               <section className="rounded-2xl border border-primary/20 bg-primary/[0.035] p-3">
                 <div className="flex items-center justify-between gap-3">
