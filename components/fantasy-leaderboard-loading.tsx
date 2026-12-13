@@ -26,7 +26,7 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
           </div>
         </div>
         {managerRows.map((row) => (
-          <div key={row} className="fpl-standings-line fpl-standings-item h-[52px] border-b last:border-b-0">
+          <div key={row} className={`fpl-standings-line fpl-standings-item border-b last:border-b-0 ${showHits ? "h-[67px]" : "h-[52px]"}`}>
             <div className="fpl-standings-columns">
               <Skeleton className="mx-auto h-5 w-4" />
               <div className="flex min-w-0 gap-2">
@@ -34,6 +34,7 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <Skeleton className="h-2.5 w-full max-w-32" />
                   <Skeleton className="h-2 w-3/4 max-w-24" />
+                  {showHits && <Skeleton className="h-2 w-2/3 max-w-20" />}
                 </div>
               </div>
               <Skeleton className="ml-auto h-4 w-6" />

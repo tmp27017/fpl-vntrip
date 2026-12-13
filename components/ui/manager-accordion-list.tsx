@@ -563,6 +563,18 @@ export const ManagerAccordionList = ({
                           {entry.team}
                         </span>
                       </div>
+                      {captain?.elementName && (
+                        <span
+                          className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-muted-foreground"
+                          title={`Đội trưởng: ${captain.elementName}`}
+                        >
+                          <span aria-hidden="true" className="shrink-0 rounded bg-amber-400/20 px-1 py-px text-[9px] font-black text-amber-800 dark:text-amber-300">
+                            C
+                          </span>
+                          <span className="sr-only">Đội trưởng: </span>
+                          <span className="truncate">{captain.elementName}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                   <span className="text-right text-base font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
@@ -589,12 +601,6 @@ export const ManagerAccordionList = ({
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground sm:text-xs">
                     <span className={`font-bold ${getColorByTeam(entry.team)}`}>{entry.team}</span>
                     {renderActiveChip(entry.activeChip)}
-                    {captain && (
-                      <span className="inline-flex min-w-0 items-center gap-1">
-                        <span className="rounded bg-amber-400/20 px-1 py-px text-[9px] font-black text-amber-800 dark:text-amber-300">C</span>
-                        <span className="max-w-[7rem] truncate font-medium text-foreground sm:max-w-[10rem]">{captain.elementName}</span>
-                      </span>
-                    )}
 
                     <span className="inline-flex items-center gap-1" title="Cầu thủ đã thi đấu">
                       <UserRoundCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
