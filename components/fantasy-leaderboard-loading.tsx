@@ -39,11 +39,11 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
                   {showHits && <Skeleton className="h-2 w-2/3 max-w-20" />}
                 </div>
               </div>
-              <Skeleton className="ml-auto h-3 w-5 sm:h-4 sm:w-6" />
-              {showHits && <Skeleton className="ml-auto h-3 w-4" />}
-              <Skeleton className="ml-auto h-3 w-5" />
-              {showHits && <Skeleton className="ml-auto h-3 w-3" />}
-              {showHits && <Skeleton className="mx-auto h-5 w-6" />}
+              <div className="flex justify-end"><Skeleton className="h-3 w-5 sm:h-4 sm:w-6" /></div>
+              {showHits && <div><Skeleton className="h-3 w-4" /></div>}
+              <div className="flex justify-end"><Skeleton className="h-3 w-5" /></div>
+              {showHits && <div><Skeleton className="h-3 w-3" /></div>}
+              {showHits && <div><Skeleton className="h-5 w-6" /></div>}
             </div>
           </div>
         ))}
