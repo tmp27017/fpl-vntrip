@@ -123,26 +123,30 @@ export const ManagerAccordionList = ({
   const [openItems, setOpenItems] = useState<string[]>(defaultOpenItems);
   const [selectedAvatar, setSelectedAvatar] = useState<{ src: string; name: string } | null>(null);
   const [squadViews, setSquadViews] = useState<Record<string, SquadView>>({});
-  const CHIP_CONFIG: Record<string, { label: string; className: string }> = {
+  const CHIP_CONFIG: Record<string, { label: string; abbreviation: string; className: string }> = {
     wildcard: {
       label: "Wildcard",
+      abbreviation: "WC",
       className: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     },
     freehit: {
       label: "Free Hit",
+      abbreviation: "FH",
       className: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     },
     bboost: {
       label: "Bench Boost",
+      abbreviation: "BB",
       className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     },
     '3xc': {
       label: "Triple Captain",
+      abbreviation: "TC",
       className: "border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300",
     },
   };
 
-  function renderActiveChip(active_chip?: string | null) {
+  function renderActiveChip(active_chip?: string | null, compact = false) {
     if (!active_chip) return null;
     const chip = CHIP_CONFIG[active_chip];
     if (!chip) return null;
@@ -151,10 +155,10 @@ export const ManagerAccordionList = ({
         variant="outline"
         aria-label={`Chip đang kích hoạt: ${chip.label}`}
         title={`Chip đang kích hoạt: ${chip.label}`}
-        className={`h-5 shrink-0 gap-1 whitespace-nowrap px-1.5 text-[10px] font-semibold leading-none shadow-none ${chip.className}`}
+        className={`h-5 shrink-0 gap-1 whitespace-nowrap text-[10px] font-semibold leading-none shadow-none ${compact ? "px-1" : "px-1.5"} ${chip.className}`}
       >
-        <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-        {chip.label}
+        {!compact && <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />}
+        {compact ? chip.abbreviation : chip.label}
       </Badge>
     );
   }
@@ -496,17 +500,40 @@ export const ManagerAccordionList = ({
       </Dialog>
       <Accordion
         type="multiple"
-        // collapsible
-        // value={open}
-        // onValueChange={setOpen}
         value={openItems}
         onValueChange={(val) => setOpenItems(val as string[])}
-        className="px-2 py-1 sm:px-3"
+        className="fpl-standings"
+        data-rank={showRank}
+        data-gameweek={showRank}
       >
+        {showRank && (
+          <div className="fpl-standings-heading fpl-standings-line">
+            <div className="fpl-standings-columns">
+              <span className="text-center">
+                <span aria-hidden="true" className="sm:hidden">#</span>
+                <span className="sr-only sm:not-sr-only">Hạng</span>
+              </span>
+              <span>Đội / Manager</span>
+              <span className="text-right">
+                <span className="hidden sm:inline">Điểm </span>GW
+              </span>
+              <span className="text-right" title="Tổng điểm dự bị đầu Gameweek. Khi dùng Bench Boost, điểm dự bị được tính vào điểm GW.">Bench</span>
+              <span className="text-right">Tổng</span>
+              <span className="text-right" title="Điểm bị trừ do chuyển nhượng">Hits</span>
+              <span className="text-center">Chip</span>
+            </div>
+          </div>
+        )}
         {managers.map((entry) => {
           const captain = entry.picks?.find((pick) => pick.is_captain);
+          const isBenchBoost = entry.activeChip === "bboost";
+          const benchPoints = isBenchBoost
+            ? 0
+            : entry.picks.reduce(
+                (total, pick) => total + (pick.position > 11 ? (pick.stats?.total_points ?? 0) : 0),
+                0,
+              );
           const transferCost = entry?.entryHistory?.transferCost;
-          const isOpen = openItems.includes(entry.entry.toString());
           const autoSubstitutions = entry.picks
             .filter((pick) => pick.isAutoSubOut)
             .map((outPlayer) => ({
@@ -521,63 +548,92 @@ export const ManagerAccordionList = ({
             <AccordionItem
               key={entry.entry}
               value={entry.entry.toString()}
-              className={`my-2 overflow-hidden rounded-2xl border bg-card px-2 shadow-[0_8px_20px_-20px_hsl(var(--foreground)/0.65)] transition sm:px-2.5 ${isOpen
-                ? "border-primary/55 ring-2 ring-primary/10"
-                : "border-border/70 hover:border-primary/30 hover:shadow-sm"
-                }`}
+              className="fpl-standings-item m-0 overflow-hidden rounded-none border-0 border-b bg-transparent p-0 dark:bg-transparent"
             >
-              <AccordionTrigger className="w-full items-center gap-2 rounded-xl py-2.5 text-xs sm:py-3 sm:text-sm">
-                <div className="flex min-w-0 flex-1 flex-col gap-2 text-left">
-                  <div className="flex min-w-0 items-center gap-2">
-                    {showRank && (
-                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-black sm:h-8 sm:w-8 ${getRankClass(entry.rank)}`}>
-                        {entry.rank}
-                      </div>
-                    )}
-
+              <AccordionTrigger className="fpl-standings-line fpl-standings-trigger w-full text-left transition-colors">
+                <div className="fpl-standings-columns">
+                  {showRank && (
+                    <span className={`mx-auto grid h-5 w-5 place-items-center rounded-md text-[10px] font-extrabold tabular-nums sm:h-7 sm:w-7 sm:text-xs ${getRankClass(entry.rank)}`}>
+                      {entry.rank}
+                    </span>
+                  )}
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-3">
                     {entry.managerAvatar && (
                       <Image
                         src={entry.managerAvatar}
                         alt={entry.manager}
                         width={32}
                         height={32}
-                        sizes="32px"
-                        className="h-7 w-7 shrink-0 cursor-pointer rounded-full object-cover ring-1 ring-border sm:h-8 sm:w-8"
+                        sizes="(max-width: 639px) 24px, 32px"
+                        className="h-6 w-6 shrink-0 cursor-pointer rounded-full object-cover ring-1 ring-border sm:h-8 sm:w-8"
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedAvatar({ src: entry.managerAvatar!, name: entry.manager });
                         }}
                       />
                     )}
-
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold sm:text-sm">{entry.teamName}</p>
+                      <p className="text-xs font-extrabold leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-sm">{entry.teamName}</p>
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground sm:text-xs">{entry.manager}</p>
-                        {renderActiveChip(entry.activeChip)}
+                        <p className="min-w-0 text-[11px] font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere] sm:truncate">{entry.manager}</p>
+                        <span className={`hidden shrink-0 truncate text-[10px] font-bold sm:inline ${getColorByTeam(entry.team)}`}>
+                          {entry.team}
+                        </span>
                       </div>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className={`truncate text-[10px] font-bold sm:text-xs ${getColorByTeam(entry.team)}`}>{entry.team}</p>
-                      <p className="font-mono text-base font-black leading-none text-emerald-700 dark:text-emerald-400 sm:text-lg">{entry.gwPoint}</p>
+                      {captain?.elementName && (
+                        <span
+                          className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-muted-foreground"
+                          title={`Đội trưởng: ${captain.elementName}`}
+                        >
+                          <span aria-hidden="true" className="shrink-0 rounded bg-amber-400/20 px-1 py-px text-[9px] font-black text-amber-800 dark:text-amber-300">
+                            C
+                          </span>
+                          <span className="sr-only">Đội trưởng: </span>
+                          <span className="truncate">{captain.elementName}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-muted-foreground sm:text-xs">
-                    {captain && (
-                      <span className="inline-flex min-w-0 items-center gap-1">
-                        <span className="rounded bg-amber-400/20 px-1 py-px text-[9px] font-black text-amber-800 dark:text-amber-300">C</span>
-                        <span className="max-w-[7rem] truncate font-medium text-foreground sm:max-w-[10rem]">{captain.elementName}</span>
+                  <span className="whitespace-nowrap text-right text-xs font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
+                    {entry.gwPoint}
+                  </span>
+                  {showRank && (
+                    <>
+                      <span
+                        className="text-right text-xs font-semibold tabular-nums text-muted-foreground sm:text-sm"
+                        aria-label={isBenchBoost ? "Bench Boost, điểm dự bị đã tính vào điểm Gameweek" : `${benchPoints} điểm dự bị`}
+                      >
+                        {benchPoints}
                       </span>
-                    )}
-                    <span aria-hidden className="text-muted-foreground/60">·</span>
+                      <span className="text-right text-xs font-bold tabular-nums sm:text-sm" aria-label={`${entry.totalPoint} điểm tổng`}>
+                        {entry.totalPoint}
+                      </span>
+                      <span
+                        className={`text-right text-xs font-semibold tabular-nums ${transferCost > 0 ? "text-destructive" : "text-muted-foreground"}`}
+                        aria-label={transferCost > 0 ? `Trừ ${transferCost} điểm chuyển nhượng` : "Không bị trừ điểm chuyển nhượng"}
+                      >
+                        {transferCost > 0 ? `−${transferCost}` : "0"}
+                      </span>
+                      <span className="flex justify-center text-xs text-muted-foreground">
+                        {renderActiveChip(entry.activeChip, true) ?? <span aria-label="Không dùng chip">—</span>}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </AccordionTrigger>
+
+              <AccordionContent className="bg-card px-3 pb-3 pt-3 sm:px-4" onClick={(e) => e.stopPropagation()}>
+                <div className="mb-3 space-y-2 rounded-lg border bg-muted/40 p-2 sm:px-3">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground sm:text-xs">
+                    <span className={`font-bold ${getColorByTeam(entry.team)}`}>{entry.team}</span>
+                    {renderActiveChip(entry.activeChip)}
+
                     <span className="inline-flex items-center gap-1" title="Cầu thủ đã thi đấu">
                       <UserRoundCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                       <span>{entry.playedInfo ? `${entry.playedInfo.played}/${entry.playedInfo.total}` : "—"}</span>
                       <span className="sr-only">cầu thủ đã thi đấu</span>
                     </span>
-                    <span aria-hidden className="text-muted-foreground/60">·</span>
+
                     <span className="inline-flex items-center gap-1" title="Team value">
                       <CircleDollarSign className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                       <span className="font-medium text-foreground">{entry.entryHistory?.value !== undefined ? `${(entry.entryHistory.value / 10).toFixed(1)}m` : "—"}</span>
@@ -600,9 +656,6 @@ export const ManagerAccordionList = ({
                     </div>
                   )}
                 </div>
-              </AccordionTrigger>
-
-              <AccordionContent className="px-1 pb-2 pt-2" onClick={(e) => e.stopPropagation()}>
                 {entry.picks ? (
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3 px-1 max-[399px]:flex-col max-[399px]:items-stretch max-[399px]:gap-2">

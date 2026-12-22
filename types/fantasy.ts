@@ -42,6 +42,7 @@ export type PickWithLive = Pick & {
   element_type?: number;
   clubName?: string;
   avatar?: string;
+  allFixturesFinished?: boolean;
   isAutoSubIn?: boolean;
   isAutoSubOut?: boolean;
   autoSubPartnerElement?: number;
