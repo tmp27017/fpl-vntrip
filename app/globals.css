@@ -169,10 +169,6 @@ html, body {
   --fpl-row-columns: 1.875rem minmax(0, 1fr) 2.625rem 2.25rem 1.6rem;
 }
 
-.fpl-standings[data-gameweek="true"] {
-  --fpl-row-columns: 1.875rem minmax(0, 1fr) 1.875rem 2.35rem 2.125rem 1.6rem 1.8rem;
-}
-
 .fpl-standings[data-rank="false"] {
   --fpl-row-columns: minmax(0, 1fr) auto;
 }
@@ -241,6 +237,27 @@ html, body {
 
 .fpl-manager-table > button:hover {
   background-color: hsl(var(--primary) / 0.08);
+}
+
+@media (max-width: 639px) {
+  .fpl-standings[data-gameweek="true"] {
+    --fpl-row-gap: 0.1875rem;
+    --fpl-row-padding: 0.375rem;
+    --fpl-row-columns: 1.25rem minmax(0, 1fr) 1.75rem 2.125rem 2rem 1.5rem 1.75rem;
+  }
+
+  .fpl-standings[data-gameweek="true"] .fpl-standings-heading {
+    font-size: 0.5625rem;
+  }
+
+  .fpl-standings[data-gameweek="true"] .fpl-standings-line {
+    grid-template-columns: minmax(0, 1fr) 0.75rem;
+  }
+
+  .fpl-standings[data-gameweek="true"] .fpl-standings-trigger > svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
 }
 
 @media (min-width: 640px) {

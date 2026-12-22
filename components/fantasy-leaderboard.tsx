@@ -765,7 +765,7 @@ export const FantasyLeaderboard = () => {
                       )}
                     </section>
                   )}
-                  <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card">
+                  <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card max-sm:-mx-2">
                     <div className="fpl-table-banner flex items-center justify-between gap-2 px-3 py-3 sm:px-4">
                       <h2 className="text-sm font-extrabold tracking-tight">Điểm Gameweek</h2>
                       <span className="text-xs font-bold tabular-nums">

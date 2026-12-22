@@ -5,7 +5,7 @@ const managerRows = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 function StandingsSkeleton({ showHits }: { showHits: boolean }) {
   return (
-    <section className="fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card">
+    <section className={`fpl-table-panel min-w-0 overflow-hidden rounded-xl border bg-card ${showHits ? "max-sm:-mx-2" : ""}`}>
       <div className="fpl-table-banner flex justify-between gap-3 px-3 py-3 sm:px-4">
         <span className="text-sm font-extrabold">{showHits ? "Điểm Gameweek" : "Managers"}</span>
       </div>
@@ -16,7 +16,10 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
       <div className="fpl-standings" data-gameweek={showHits}>
         <div className="fpl-standings-heading fpl-standings-line">
           <div className="fpl-standings-columns">
-            <span className="text-center">Hạng</span>
+            <span className="text-center">
+              {showHits && <span aria-hidden="true" className="sm:hidden">#</span>}
+              <span className={showHits ? "sr-only sm:not-sr-only" : undefined}>Hạng</span>
+            </span>
             <span>Đội / Manager</span>
             <span className="text-right">
               <span className="hidden sm:inline">Điểm </span>GW
@@ -31,15 +34,15 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
           <div key={row} className={`fpl-standings-line fpl-standings-item border-b last:border-b-0 ${showHits ? "h-[67px]" : "h-[52px]"}`}>
             <div className="fpl-standings-columns">
               <Skeleton className="mx-auto h-5 w-4" />
-              <div className="flex min-w-0 gap-2">
-                <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+              <div className="flex min-w-0 gap-1 sm:gap-3">
+                <Skeleton className="h-6 w-6 shrink-0 rounded-full sm:h-8 sm:w-8" />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <Skeleton className="h-2.5 w-full max-w-32" />
                   <Skeleton className="h-2 w-3/4 max-w-24" />
                   {showHits && <Skeleton className="h-2 w-2/3 max-w-20" />}
                 </div>
               </div>
-              <Skeleton className="ml-auto h-4 w-6" />
+              <Skeleton className="ml-auto h-3 w-5 sm:h-4 sm:w-6" />
               {showHits && <Skeleton className="ml-auto h-3 w-4" />}
               <Skeleton className="ml-auto h-3 w-5" />
               {showHits && <Skeleton className="ml-auto h-3 w-3" />}

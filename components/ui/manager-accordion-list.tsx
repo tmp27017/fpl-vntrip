@@ -509,7 +509,10 @@ export const ManagerAccordionList = ({
         {showRank && (
           <div className="fpl-standings-heading fpl-standings-line">
             <div className="fpl-standings-columns">
-              <span className="text-center">Hạng</span>
+              <span className="text-center">
+                <span aria-hidden="true" className="sm:hidden">#</span>
+                <span className="sr-only sm:not-sr-only">Hạng</span>
+              </span>
               <span>Đội / Manager</span>
               <span className="text-right">
                 <span className="hidden sm:inline">Điểm </span>GW
@@ -547,22 +550,22 @@ export const ManagerAccordionList = ({
               value={entry.entry.toString()}
               className="fpl-standings-item m-0 overflow-hidden rounded-none border-0 border-b bg-transparent p-0 dark:bg-transparent"
             >
-              <AccordionTrigger className="fpl-standings-line fpl-standings-trigger w-full text-left">
+              <AccordionTrigger className="fpl-standings-line fpl-standings-trigger w-full text-left transition-colors">
                 <div className="fpl-standings-columns">
                   {showRank && (
-                    <span className={`mx-auto grid h-7 w-7 place-items-center rounded-md text-xs font-extrabold tabular-nums ${getRankClass(entry.rank)}`}>
+                    <span className={`mx-auto grid h-5 w-5 place-items-center rounded-md text-[10px] font-extrabold tabular-nums sm:h-7 sm:w-7 sm:text-xs ${getRankClass(entry.rank)}`}>
                       {entry.rank}
                     </span>
                   )}
-                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-3">
                     {entry.managerAvatar && (
                       <Image
                         src={entry.managerAvatar}
                         alt={entry.manager}
                         width={32}
                         height={32}
-                        sizes="32px"
-                        className="h-7 w-7 shrink-0 cursor-pointer rounded-full object-cover ring-1 ring-border sm:h-8 sm:w-8"
+                        sizes="(max-width: 639px) 24px, 32px"
+                        className="h-6 w-6 shrink-0 cursor-pointer rounded-full object-cover ring-1 ring-border sm:h-8 sm:w-8"
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedAvatar({ src: entry.managerAvatar!, name: entry.manager });
@@ -570,9 +573,9 @@ export const ManagerAccordionList = ({
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-extrabold sm:text-sm">{entry.teamName}</p>
+                      <p className="text-xs font-extrabold leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-sm">{entry.teamName}</p>
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="truncate text-[11px] font-medium text-muted-foreground">{entry.manager}</p>
+                        <p className="min-w-0 text-[11px] font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere] sm:truncate">{entry.manager}</p>
                         <span className={`hidden shrink-0 truncate text-[10px] font-bold sm:inline ${getColorByTeam(entry.team)}`}>
                           {entry.team}
                         </span>
@@ -591,7 +594,7 @@ export const ManagerAccordionList = ({
                       )}
                     </div>
                   </div>
-                  <span className="text-right text-base font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
+                  <span className="whitespace-nowrap text-right text-xs font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
                     {entry.gwPoint}
                   </span>
                   {showRank && (
