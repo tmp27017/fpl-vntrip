@@ -10,8 +10,8 @@ interface ManagerAccordionListProps {
   managers: LeaderboardEntry[];
   /** Entry ids (as strings) expanded on first render, e.g. a single squad view. */
   defaultOpenItems?: string[];
-  /** Show the rank badge in each header (hidden in single-squad views). */
-  showRank?: boolean;
+  /** Show the full Gameweek standings columns. Single-squad views show only GW points. */
+  showGameweekColumns?: boolean;
 }
 
 type SquadView = "list" | "pitch";
@@ -117,7 +117,7 @@ function PlayerAvatar({
 export const ManagerAccordionList = ({
   managers,
   defaultOpenItems = [],
-  showRank = true,
+  showGameweekColumns = true,
 }: ManagerAccordionListProps) => {
   const [selectedPlayer, setSelectedPlayer] = useState<any | null>(null);
   const [openItems, setOpenItems] = useState<string[]>(defaultOpenItems);
@@ -464,13 +464,6 @@ export const ManagerAccordionList = ({
     }
   }
 
-  const getRankClass = (rank: number) => {
-    if (rank === 1) return "bg-amber-400/20 text-amber-700 ring-1 ring-amber-500/25 dark:text-amber-300";
-    if (rank === 2) return "bg-slate-400/15 text-slate-700 ring-1 ring-slate-400/25 dark:text-slate-300";
-    if (rank === 3) return "bg-orange-500/15 text-orange-700 ring-1 ring-orange-500/25 dark:text-orange-300";
-    return "bg-muted text-muted-foreground";
-  };
-
   return (
     <>
       {renderPlayerDialog()}
@@ -503,16 +496,11 @@ export const ManagerAccordionList = ({
         value={openItems}
         onValueChange={(val) => setOpenItems(val as string[])}
         className="fpl-standings"
-        data-rank={showRank}
-        data-gameweek={showRank}
+        data-gameweek={showGameweekColumns}
       >
-        {showRank && (
+        {showGameweekColumns && (
           <div className="fpl-standings-heading fpl-standings-line">
             <div className="fpl-standings-columns">
-              <span className="text-center">
-                <span aria-hidden="true" className="sm:hidden">#</span>
-                <span className="sr-only sm:not-sr-only">Hạng</span>
-              </span>
               <span>Đội / Manager</span>
               <span className="text-right">
                 <span className="hidden sm:inline">Điểm </span>GW
@@ -552,11 +540,6 @@ export const ManagerAccordionList = ({
             >
               <AccordionTrigger className="fpl-standings-line fpl-standings-trigger w-full text-left transition-colors">
                 <div className="fpl-standings-columns">
-                  {showRank && (
-                    <span className={`mx-auto grid h-5 w-5 place-items-center rounded-md text-[10px] font-extrabold tabular-nums sm:h-7 sm:w-7 sm:text-xs ${getRankClass(entry.rank)}`}>
-                      {entry.rank}
-                    </span>
-                  )}
                   <div className="flex min-w-0 items-center gap-1 sm:gap-3">
                     {entry.managerAvatar && (
                       <Image
@@ -597,7 +580,7 @@ export const ManagerAccordionList = ({
                   <span className="whitespace-nowrap text-right text-xs font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
                     {entry.gwPoint}
                   </span>
-                  {showRank && (
+                  {showGameweekColumns && (
                     <>
                       <span
                         className="text-right text-xs font-semibold tabular-nums text-muted-foreground sm:text-sm"
