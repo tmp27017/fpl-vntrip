@@ -205,6 +205,40 @@ html, body {
   padding-block: 0.5rem;
 }
 
+.fpl-standings[data-gameweek="true"] .fpl-standings-line {
+  padding-block: 0;
+}
+
+.fpl-standings[data-gameweek="true"] .fpl-standings-columns {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.fpl-standings[data-gameweek="true"] .fpl-standings-columns > * {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-block: 0.5rem;
+}
+
+.fpl-standings[data-gameweek="true"] .fpl-standings-heading .fpl-standings-columns > * {
+  padding-block: 0.625rem;
+}
+
+.fpl-standings[data-gameweek="true"] .fpl-standings-columns > :not(:first-child) {
+  position: relative;
+  justify-content: center;
+  column-gap: 0.25rem;
+}
+
+.fpl-standings[data-gameweek="true"] .fpl-standings-columns > :not(:first-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--fpl-row-gap) / -2);
+  border-inline-start: 1px solid hsl(var(--input));
+}
+
 .fpl-standings-trigger > svg {
   position: static;
   width: 0.875rem;
