@@ -195,7 +195,7 @@ export function GameweekSquadView({ scopeKey, readCache, load }: GameweekSquadVi
             key={`${scopeKey}:${(visibleData ?? lastShown)!.gameweek}`}
             managers={[(visibleData ?? lastShown)!.entry]}
             defaultOpenItems={[String((visibleData ?? lastShown)!.entry.entry)]}
-            showRank={false}
+            showGameweekColumns={false}
           />
           {isSwitching && (
             <span className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-background px-2.5 py-1 text-[11px] font-semibold text-muted-foreground shadow-sm">
