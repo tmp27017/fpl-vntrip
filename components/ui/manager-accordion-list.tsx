@@ -464,6 +464,13 @@ export const ManagerAccordionList = ({
     }
   }
 
+  function getRankClass(rank: number) {
+    if (rank === 1) return "bg-amber-400/20 text-amber-700 ring-1 ring-amber-500/25 dark:text-amber-300";
+    if (rank === 2) return "bg-slate-400/15 text-slate-700 ring-1 ring-slate-400/25 dark:text-slate-300";
+    if (rank === 3) return "bg-orange-500/15 text-orange-700 ring-1 ring-orange-500/25 dark:text-orange-300";
+    return "bg-muted text-muted-foreground";
+  }
+
   return (
     <>
       {renderPlayerDialog()}
@@ -501,7 +508,11 @@ export const ManagerAccordionList = ({
         {showGameweekColumns && (
           <div className="fpl-standings-heading fpl-standings-line">
             <div className="fpl-standings-columns">
-              <span>Đội / Manager</span>
+              <span>
+                <span aria-hidden="true" className="sm:hidden">#</span>
+                <span className="sr-only sm:not-sr-only">Hạng</span>
+              </span>
+              <span className="fpl-standings-team">Đội / Manager</span>
               <span className="text-right">
                 <span className="hidden sm:inline">Điểm </span>GW
               </span>
@@ -540,7 +551,14 @@ export const ManagerAccordionList = ({
             >
               <AccordionTrigger className="fpl-standings-line fpl-standings-trigger w-full text-left transition-colors">
                 <div className="fpl-standings-columns">
-                  <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+                  {showGameweekColumns && (
+                    <span aria-label={`Hạng ${entry.rank}`}>
+                      <span className={`grid h-5 w-5 place-items-center rounded-md text-[10px] font-extrabold tabular-nums sm:h-7 sm:w-7 sm:text-xs ${getRankClass(entry.rank)}`}>
+                        {entry.rank}
+                      </span>
+                    </span>
+                  )}
+                  <div className="fpl-standings-team flex min-w-0 items-center gap-1 sm:gap-3">
                     {entry.managerAvatar && (
                       <Image
                         src={entry.managerAvatar}
@@ -557,12 +575,7 @@ export const ManagerAccordionList = ({
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-extrabold leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-sm">{entry.teamName}</p>
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="min-w-0 text-[11px] font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere] sm:truncate">{entry.manager}</p>
-                        <span className={`hidden shrink-0 truncate text-[10px] font-bold sm:inline ${getColorByTeam(entry.team)}`}>
-                          {entry.team}
-                        </span>
-                      </div>
+                      <p className="text-[11px] font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere] sm:truncate">{entry.manager}</p>
                       {captain?.elementName && (
                         <span
                           className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-muted-foreground"
