@@ -13,7 +13,7 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
         <Skeleton className="h-9 w-36" />
         {showHits && <Skeleton className="ml-auto h-9 w-36" />}
       </div>
-      <div className="fpl-standings">
+      <div className="fpl-standings" data-gameweek={showHits}>
         <div className="fpl-standings-heading fpl-standings-line">
           <div className="fpl-standings-columns">
             <span className="text-center">Hạng</span>
@@ -21,8 +21,10 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
             <span className="text-right">
               <span className="hidden sm:inline">Điểm </span>GW
             </span>
+            {showHits && <span className="text-right">Bench</span>}
             <span className="text-right">Tổng</span>
             {showHits && <span className="text-right">Hits</span>}
+            {showHits && <span className="text-center">Chip</span>}
           </div>
         </div>
         {managerRows.map((row) => (
@@ -38,8 +40,10 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
                 </div>
               </div>
               <Skeleton className="ml-auto h-4 w-6" />
+              {showHits && <Skeleton className="ml-auto h-3 w-4" />}
               <Skeleton className="ml-auto h-3 w-5" />
               {showHits && <Skeleton className="ml-auto h-3 w-3" />}
+              {showHits && <Skeleton className="mx-auto h-5 w-6" />}
             </div>
           </div>
         ))}

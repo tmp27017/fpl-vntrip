@@ -123,26 +123,30 @@ export const ManagerAccordionList = ({
   const [openItems, setOpenItems] = useState<string[]>(defaultOpenItems);
   const [selectedAvatar, setSelectedAvatar] = useState<{ src: string; name: string } | null>(null);
   const [squadViews, setSquadViews] = useState<Record<string, SquadView>>({});
-  const CHIP_CONFIG: Record<string, { label: string; className: string }> = {
+  const CHIP_CONFIG: Record<string, { label: string; abbreviation: string; className: string }> = {
     wildcard: {
       label: "Wildcard",
+      abbreviation: "WC",
       className: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     },
     freehit: {
       label: "Free Hit",
+      abbreviation: "FH",
       className: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     },
     bboost: {
       label: "Bench Boost",
+      abbreviation: "BB",
       className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     },
     '3xc': {
       label: "Triple Captain",
+      abbreviation: "TC",
       className: "border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300",
     },
   };
 
-  function renderActiveChip(active_chip?: string | null) {
+  function renderActiveChip(active_chip?: string | null, compact = false) {
     if (!active_chip) return null;
     const chip = CHIP_CONFIG[active_chip];
     if (!chip) return null;
@@ -151,10 +155,10 @@ export const ManagerAccordionList = ({
         variant="outline"
         aria-label={`Chip đang kích hoạt: ${chip.label}`}
         title={`Chip đang kích hoạt: ${chip.label}`}
-        className={`h-5 shrink-0 gap-1 whitespace-nowrap px-1.5 text-[10px] font-semibold leading-none shadow-none ${chip.className}`}
+        className={`h-5 shrink-0 gap-1 whitespace-nowrap text-[10px] font-semibold leading-none shadow-none ${compact ? "px-1" : "px-1.5"} ${chip.className}`}
       >
-        <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-        {chip.label}
+        {!compact && <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />}
+        {compact ? chip.abbreviation : chip.label}
       </Badge>
     );
   }
@@ -500,6 +504,7 @@ export const ManagerAccordionList = ({
         onValueChange={(val) => setOpenItems(val as string[])}
         className="fpl-standings"
         data-rank={showRank}
+        data-gameweek={showRank}
       >
         {showRank && (
           <div className="fpl-standings-heading fpl-standings-line">
@@ -509,13 +514,22 @@ export const ManagerAccordionList = ({
               <span className="text-right">
                 <span className="hidden sm:inline">Điểm </span>GW
               </span>
+              <span className="text-right" title="Tổng điểm dự bị đầu Gameweek. Khi dùng Bench Boost, điểm dự bị được tính vào điểm GW.">Bench</span>
               <span className="text-right">Tổng</span>
               <span className="text-right" title="Điểm bị trừ do chuyển nhượng">Hits</span>
+              <span className="text-center">Chip</span>
             </div>
           </div>
         )}
         {managers.map((entry) => {
           const captain = entry.picks?.find((pick) => pick.is_captain);
+          const isBenchBoost = entry.activeChip === "bboost";
+          const benchPoints = isBenchBoost
+            ? 0
+            : entry.picks.reduce(
+                (total, pick) => total + (pick.position > 11 ? (pick.stats?.total_points ?? 0) : 0),
+                0,
+              );
           const transferCost = entry?.entryHistory?.transferCost;
           const autoSubstitutions = entry.picks
             .filter((pick) => pick.isAutoSubOut)
@@ -582,6 +596,12 @@ export const ManagerAccordionList = ({
                   </span>
                   {showRank && (
                     <>
+                      <span
+                        className="text-right text-xs font-semibold tabular-nums text-muted-foreground sm:text-sm"
+                        aria-label={isBenchBoost ? "Bench Boost, điểm dự bị đã tính vào điểm Gameweek" : `${benchPoints} điểm dự bị`}
+                      >
+                        {benchPoints}
+                      </span>
                       <span className="text-right text-xs font-bold tabular-nums sm:text-sm" aria-label={`${entry.totalPoint} điểm tổng`}>
                         {entry.totalPoint}
                       </span>
@@ -590,6 +610,9 @@ export const ManagerAccordionList = ({
                         aria-label={transferCost > 0 ? `Trừ ${transferCost} điểm chuyển nhượng` : "Không bị trừ điểm chuyển nhượng"}
                       >
                         {transferCost > 0 ? `−${transferCost}` : "0"}
+                      </span>
+                      <span className="flex justify-center text-xs text-muted-foreground">
+                        {renderActiveChip(entry.activeChip, true) ?? <span aria-label="Không dùng chip">—</span>}
                       </span>
                     </>
                   )}
