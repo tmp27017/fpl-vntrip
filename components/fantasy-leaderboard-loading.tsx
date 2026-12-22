@@ -13,13 +13,10 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
         <Skeleton className="h-9 w-36" />
         {showHits && <Skeleton className="ml-auto h-9 w-36" />}
       </div>
-      <div className="fpl-standings" data-gameweek={showHits}>
+      <div className="fpl-standings" data-gameweek={showHits || undefined}>
         <div className="fpl-standings-heading fpl-standings-line">
           <div className="fpl-standings-columns">
-            <span className="text-center">
-              {showHits && <span aria-hidden="true" className="sm:hidden">#</span>}
-              <span className={showHits ? "sr-only sm:not-sr-only" : undefined}>Hạng</span>
-            </span>
+            {!showHits && <span className="text-center">Hạng</span>}
             <span>Đội / Manager</span>
             <span className="text-right">
               <span className="hidden sm:inline">Điểm </span>GW
@@ -33,7 +30,7 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
         {managerRows.map((row) => (
           <div key={row} className={`fpl-standings-line fpl-standings-item border-b last:border-b-0 ${showHits ? "h-[67px]" : "h-[52px]"}`}>
             <div className="fpl-standings-columns">
-              <Skeleton className="mx-auto h-5 w-4" />
+              {!showHits && <Skeleton className="mx-auto h-5 w-4" />}
               <div className="flex min-w-0 gap-1 sm:gap-3">
                 <Skeleton className="h-6 w-6 shrink-0 rounded-full sm:h-8 sm:w-8" />
                 <div className="min-w-0 flex-1 space-y-1.5">
