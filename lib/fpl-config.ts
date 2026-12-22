@@ -7,12 +7,12 @@ export const TEAMS_CONFIG: { [key: string]: number[] } = {
   'Americano': [1672330, 1640295, 3781088, 4849930]
 };
 
-// Manager avatar mapping (entryId -> image filename in /public)
+// Manager avatar mapping (entryId -> public image URL). Update the version when replacing an image.
 export const MANAGER_AVATARS: Record<number, string> = {
   2673641: '/thomanh.jpg',
   2799618: '/chuchinh.jpg',
   2673983: '/tanzon.jpg',
-  3620408: '/tuanmet.jpg',
+  3620408: '/tuanmet.jpg?v=c5506b93',
   1672330: '/namtran.jpg',
   1640295: '/hieubeo.jpg',
   3781088: '/tuanmua.jpg',
