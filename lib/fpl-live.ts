@@ -833,6 +833,7 @@ export async function buildManagerSquad(
     // Keep the official classic-league rank for the Managers tab. The
     // legacy `rank` is recalculated from live GW points for Teams.
     leagueRank: entry.rank,
+    overallRank: picksData.entry_history?.overall_rank,
     rank: entry.rank,
     manager: entry.player_name,
     teamName: entry.entry_name,

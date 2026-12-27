@@ -21,17 +21,15 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
               <span className={showHits ? "sr-only sm:not-sr-only" : undefined}>Hạng</span>
             </span>
             <span className="fpl-standings-team">Đội / Manager</span>
+            {showHits && <span>(C)</span>}
             <span className="text-right">
-              <span className="hidden sm:inline">Điểm </span>GW
+              {!showHits && <span className="hidden sm:inline">Điểm </span>}GW
             </span>
-            {showHits && <span className="text-right">Bench</span>}
             <span className="text-right">Tổng</span>
-            {showHits && <span className="text-right">Hits</span>}
-            {showHits && <span className="text-center">Chip</span>}
           </div>
         </div>
         {managerRows.map((row) => (
-          <div key={row} className={`fpl-standings-line fpl-standings-item border-b last:border-b-0 ${showHits ? "h-[67px]" : "h-[52px]"}`}>
+          <div key={row} className={`fpl-standings-line fpl-standings-item border-b ${showHits ? "h-[76px]" : "h-[52px]"}`}>
             <div className="fpl-standings-columns">
               <div className="flex justify-center"><Skeleton className="h-5 w-4" /></div>
               <div className="fpl-standings-team flex min-w-0 gap-1 sm:gap-3">
@@ -42,11 +40,12 @@ function StandingsSkeleton({ showHits }: { showHits: boolean }) {
                   {showHits && <Skeleton className="h-2 w-2/3 max-w-20" />}
                 </div>
               </div>
-              <div className="flex justify-end"><Skeleton className="h-3 w-5 sm:h-4 sm:w-6" /></div>
-              {showHits && <div><Skeleton className="h-3 w-4" /></div>}
+              {showHits && <div className="flex-col gap-1"><Skeleton className="h-3 w-4/5" /><Skeleton className="h-2 w-3/5" /></div>}
+              <div className={showHits ? "flex-col gap-1" : "flex justify-end"}>
+                <Skeleton className="h-3 w-5 sm:h-4 sm:w-6" />
+                {showHits && <Skeleton className="h-2 w-7" />}
+              </div>
               <div className="flex justify-end"><Skeleton className="h-3 w-5" /></div>
-              {showHits && <div><Skeleton className="h-3 w-3" /></div>}
-              {showHits && <div><Skeleton className="h-5 w-6" /></div>}
             </div>
           </div>
         ))}
