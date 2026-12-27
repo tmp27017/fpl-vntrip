@@ -626,7 +626,7 @@ export const ManagerAccordionList = ({
                     </span>
                   )}
                   <span className="flex-col whitespace-nowrap text-right font-black tabular-nums text-primary">
-                    <span className="text-sm leading-none sm:text-xl" aria-label={`${entry.gwPoint} điểm Gameweek`}>{entry.gwPoint}</span>
+                    <span className={`leading-none ${showGameweekColumns ? "text-lg sm:text-2xl" : "text-sm sm:text-xl"}`} aria-label={`${entry.gwPoint} điểm Gameweek`}>{entry.gwPoint}</span>
                     {showGameweekColumns && (
                       <span className={`mt-1 text-[9px] font-semibold leading-none sm:text-[10px] ${remainingPlayers > 0 ? "text-primary" : "text-muted-foreground"}`} aria-label={`${remainingPlayers} cầu thủ còn đá`}>
                         Còn {remainingPlayers}
@@ -634,7 +634,7 @@ export const ManagerAccordionList = ({
                     )}
                   </span>
                   {showGameweekColumns && (
-                    <span className="whitespace-nowrap font-bold tabular-nums sm:text-lg" aria-label={`${entry.totalPoint} điểm tổng`}>
+                    <span className="whitespace-nowrap text-xs font-bold tabular-nums sm:text-sm" aria-label={`${entry.totalPoint} điểm tổng`}>
                       {entry.totalPoint}
                     </span>
                   )}
