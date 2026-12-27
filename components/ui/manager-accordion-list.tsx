@@ -4,7 +4,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, ArrowUp, CircleDollarSign, List, Map, Shuffle, Sparkles, UserRoundCheck } from "lucide-react";
-import { LeaderboardEntry, PickWithLive, PlayerMatchStatus } from "@/types/fantasy";
+import { LeaderboardEntry, ManagerGameweekStat, PickWithLive, PlayerMatchStatus } from "@/types/fantasy";
 
 interface ManagerAccordionListProps {
   managers: LeaderboardEntry[];
@@ -12,9 +12,14 @@ interface ManagerAccordionListProps {
   defaultOpenItems?: string[];
   /** Show the full Gameweek standings columns. Single-squad views show only GW points. */
   showGameweekColumns?: boolean;
+  remainingPlayersByEntry?: ReadonlyMap<number, number>;
+  gameweek?: number;
+  managerStats?: ManagerGameweekStat[];
 }
 
 type SquadView = "list" | "pitch";
+
+const RANK_FORMAT = new Intl.NumberFormat("en-GB");
 
 const PLAYER_PHOTO_BASE_URL = "https://resources.premierleague.com/premierleague25/photos/players/500x500";
 const PLAYER_AVATAR_SIZES = "(max-width: 399px) 48px, (max-width: 639px) 64px, (max-width: 767px) 80px, (max-width: 1023px) 96px, 112px";
@@ -118,6 +123,9 @@ export const ManagerAccordionList = ({
   managers,
   defaultOpenItems = [],
   showGameweekColumns = true,
+  remainingPlayersByEntry,
+  gameweek,
+  managerStats,
 }: ManagerAccordionListProps) => {
   const [selectedPlayer, setSelectedPlayer] = useState<any | null>(null);
   const [openItems, setOpenItems] = useState<string[]>(defaultOpenItems);
@@ -513,18 +521,23 @@ export const ManagerAccordionList = ({
                 <span className="sr-only sm:not-sr-only">Hạng</span>
               </span>
               <span className="fpl-standings-team">Đội / Manager</span>
-              <span className="text-right">
-                <span className="hidden sm:inline">Điểm </span>GW
-              </span>
-              <span className="text-right" title="Tổng điểm dự bị đầu Gameweek. Khi dùng Bench Boost, điểm dự bị được tính vào điểm GW.">Bench</span>
-              <span className="text-right">Tổng</span>
-              <span className="text-right" title="Điểm bị trừ do chuyển nhượng">Hits</span>
-              <span className="text-center">Chip</span>
+              <span title="Đội trưởng / đội phó">(C)</span>
+              <span>GW</span>
+              <span>Tổng</span>
             </div>
           </div>
         )}
         {managers.map((entry) => {
+          const remainingPlayers = remainingPlayersByEntry?.get(entry.entry) ?? 0;
+          const managerStat = managerStats?.find((stat) => stat.entry === entry.entry);
+          const recordedWeek = managerStat?.overallRankGameweek;
+          const historyRank = gameweek !== undefined && recordedWeek && recordedWeek <= gameweek
+            ? managerStat.overallRank
+            : managerStat?.weeklyHistory.find((week) => week.gameweek === gameweek)?.overallRank;
+          const overallRank = entry.overallRank || historyRank;
+          const overallRankWeek = entry.overallRank || !recordedWeek || recordedWeek > (gameweek ?? 0) ? gameweek : recordedWeek;
           const captain = entry.picks?.find((pick) => pick.is_captain);
+          const viceCaptain = entry.picks?.find((pick) => pick.is_vice_captain);
           const isBenchBoost = entry.activeChip === "bboost";
           const benchPoints = isBenchBoost
             ? 0
@@ -576,7 +589,7 @@ export const ManagerAccordionList = ({
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-extrabold leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-sm">{entry.teamName}</p>
                       <p className="text-[11px] font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere] sm:truncate">{entry.manager}</p>
-                      {captain?.elementName && (
+                      {!showGameweekColumns && captain?.elementName && (
                         <span
                           className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] font-medium leading-tight text-muted-foreground"
                           title={`Đội trưởng: ${captain.elementName}`}
@@ -588,32 +601,42 @@ export const ManagerAccordionList = ({
                           <span className="truncate">{captain.elementName}</span>
                         </span>
                       )}
+                      {showGameweekColumns && (
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          {overallRank != null && overallRank > 0 && (
+                            <span className="whitespace-nowrap rounded-full border border-input bg-card px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-muted-foreground sm:text-[10px]" title={overallRankWeek ? `Hạng tổng thể FPL · GW ${overallRankWeek}` : "Hạng tổng thể FPL"}>
+                              OR {RANK_FORMAT.format(overallRank)}
+                            </span>
+                          )}
+                          {renderActiveChip(entry.activeChip, true)}
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <span className="whitespace-nowrap text-right text-xs font-black tabular-nums text-primary sm:text-lg" aria-label={`${entry.gwPoint} điểm Gameweek`}>
-                    {entry.gwPoint}
+                  {showGameweekColumns && (
+                    <span className="flex-col text-xs leading-tight sm:text-sm">
+                      <span className="w-full truncate font-bold" title={captain?.elementName ? `Đội trưởng: ${captain.elementName}` : undefined}>
+                        <span className="sr-only">Đội trưởng: </span>{captain?.elementName ?? "—"}
+                      </span>
+                      {viceCaptain?.elementName && (
+                        <span className="mt-1 w-full truncate text-[10px] text-muted-foreground sm:text-xs" title={`Đội phó: ${viceCaptain.elementName}`}>
+                          <span className="sr-only">Đội phó: </span>{viceCaptain.elementName}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  <span className="flex-col whitespace-nowrap text-right font-black tabular-nums text-primary">
+                    <span className={`leading-none ${showGameweekColumns ? "text-lg sm:text-2xl" : "text-sm sm:text-xl"}`} aria-label={`${entry.gwPoint} điểm Gameweek`}>{entry.gwPoint}</span>
+                    {showGameweekColumns && (
+                      <span className={`mt-1 text-[9px] font-semibold leading-none sm:text-[10px] ${remainingPlayers > 0 ? "text-primary" : "text-muted-foreground"}`} aria-label={`${remainingPlayers} cầu thủ còn đá`}>
+                        Còn {remainingPlayers}
+                      </span>
+                    )}
                   </span>
                   {showGameweekColumns && (
-                    <>
-                      <span
-                        className="text-right text-xs font-semibold tabular-nums text-muted-foreground sm:text-sm"
-                        aria-label={isBenchBoost ? "Bench Boost, điểm dự bị đã tính vào điểm Gameweek" : `${benchPoints} điểm dự bị`}
-                      >
-                        {benchPoints}
-                      </span>
-                      <span className="text-right text-xs font-bold tabular-nums sm:text-sm" aria-label={`${entry.totalPoint} điểm tổng`}>
-                        {entry.totalPoint}
-                      </span>
-                      <span
-                        className={`text-right text-xs font-semibold tabular-nums ${transferCost > 0 ? "text-destructive" : "text-muted-foreground"}`}
-                        aria-label={transferCost > 0 ? `Trừ ${transferCost} điểm chuyển nhượng` : "Không bị trừ điểm chuyển nhượng"}
-                      >
-                        {transferCost > 0 ? `−${transferCost}` : "0"}
-                      </span>
-                      <span className="flex justify-center text-xs text-muted-foreground">
-                        {renderActiveChip(entry.activeChip, true) ?? <span aria-label="Không dùng chip">—</span>}
-                      </span>
-                    </>
+                    <span className="whitespace-nowrap text-xs font-bold tabular-nums sm:text-sm" aria-label={`${entry.totalPoint} điểm tổng`}>
+                      {entry.totalPoint}
+                    </span>
                   )}
                 </div>
               </AccordionTrigger>
@@ -623,6 +646,16 @@ export const ManagerAccordionList = ({
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground sm:text-xs">
                     <span className={`font-bold ${getColorByTeam(entry.team)}`}>{entry.team}</span>
                     {renderActiveChip(entry.activeChip)}
+                    {showGameweekColumns && (
+                      <>
+                        <span className="rounded-full border bg-card px-2 py-0.5 font-semibold" title={isBenchBoost ? "Điểm dự bị đã tính vào điểm GW" : "Điểm cầu thủ dự bị"}>
+                          Bench {benchPoints}
+                        </span>
+                        <span className={`rounded-full border bg-card px-2 py-0.5 font-semibold ${transferCost > 0 ? "text-destructive" : ""}`} title="Điểm bị trừ do chuyển nhượng">
+                          Hits {transferCost > 0 ? `−${transferCost}` : "0"}
+                        </span>
+                      </>
+                    )}
 
                     <span className="inline-flex items-center gap-1" title="Cầu thủ đã thi đấu">
                       <UserRoundCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />

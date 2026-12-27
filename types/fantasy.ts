@@ -92,6 +92,7 @@ export type LeaderboardEntry = {
   rank: number;
   // Official FPL rank inside the classic league, ordered by total points.
   leagueRank: number;
+  overallRank?: number;
   manager: string;
   teamName: string;
   gwPoint: number;

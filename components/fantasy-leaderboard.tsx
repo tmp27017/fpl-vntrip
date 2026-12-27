@@ -36,6 +36,7 @@ const ManagerLeagueLeaderboard = dynamic(
 
 type TeamFilter = "all" | "Vinno" | "Americano";
 type HomeTab = "teams" | "managers" | "players";
+type GameweekSort = "gw" | "total" | "remaining";
 
 const TEAM_FILTERS: ReadonlyArray<readonly [TeamFilter, string]> = [
   ["all", "Tất cả"],
@@ -317,6 +318,7 @@ export const FantasyLeaderboard = () => {
   const [activeTab, setActiveTab] = useState<HomeTab>("teams");
   const [teamFilter, setTeamFilter] = useState<TeamFilter>("all");
   const [managerQuery, setManagerQuery] = useState("");
+  const [gameweekSort, setGameweekSort] = useState<GameweekSort>("gw");
   const [hasLoadedData, setHasLoadedData] = useState(() => Boolean(initialData));
   const [missingEntries, setMissingEntries] = useState<{ entry: number; manager: string }[]>(
     () => initialData?.missingEntries ?? [],
@@ -436,9 +438,18 @@ export const FantasyLeaderboard = () => {
       draws: weeks.filter((week) => week.winner === "draw").length,
     };
   }, [teamWeeklyData]);
+  const remainingPlayersByEntry = useMemo(() => new Map(leaderboardData.map((entry) => {
+    const weights = getProjectedScoringWeights(entry);
+    const count = entry.picks.filter((pick) => {
+      if (!(weights.get(pick.element) ?? 0)) return false;
+      const { notStarted, liveRemaining } = getOpenFixtures(pick);
+      return notStarted.length > 0 || liveRemaining.length > 0;
+    }).length;
+    return [entry.entry, count] as const;
+  })), [leaderboardData]);
+  const query = managerQuery.trim().toLocaleLowerCase();
   const filteredLeaderboardData = leaderboardData.filter((entry) => {
     const matchesTeam = teamFilter === "all" || entry.team === teamFilter;
-    const query = managerQuery.trim().toLocaleLowerCase();
     const matchesQuery =
       !query ||
       entry.manager.toLocaleLowerCase().includes(query) ||
@@ -446,6 +457,13 @@ export const FantasyLeaderboard = () => {
 
     return matchesTeam && matchesQuery;
   });
+  if (gameweekSort === "total") {
+    filteredLeaderboardData.sort((a, b) => b.totalPoint - a.totalPoint || a.rank - b.rank);
+  } else if (gameweekSort === "remaining") {
+    filteredLeaderboardData.sort((a, b) =>
+      (remainingPlayersByEntry.get(b.entry) ?? 0) - (remainingPlayersByEntry.get(a.entry) ?? 0) || a.rank - b.rank,
+    );
+  }
   const highestTeamPoints = Math.max(...teamStats.map((team) => team.totalPoints), 0);
   const teamPointGap =
     teamStats.length === 2
@@ -802,6 +820,16 @@ export const FantasyLeaderboard = () => {
                           className="h-9 w-full rounded-lg border bg-card pl-8 pr-3 text-xs outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
                         />
                       </label>
+                      <select
+                        aria-label="Sắp xếp bảng Gameweek"
+                        value={gameweekSort}
+                        onChange={(event) => setGameweekSort(event.target.value as GameweekSort)}
+                        className="h-9 min-w-0 rounded-lg border bg-card px-2 text-xs font-semibold text-foreground focus-visible:outline-primary"
+                      >
+                        <option value="gw">Điểm GW</option>
+                        <option value="total">Tổng điểm</option>
+                        <option value="remaining">Còn đá</option>
+                      </select>
                     </div>
 
                     {filteredLeaderboardData.length === 0 ? (
@@ -809,7 +837,12 @@ export const FantasyLeaderboard = () => {
                         Không tìm thấy manager phù hợp.
                       </div>
                     ) : (
-                      <ManagerAccordionList managers={filteredLeaderboardData} />
+                      <ManagerAccordionList
+                        managers={filteredLeaderboardData}
+                        remainingPlayersByEntry={remainingPlayersByEntry}
+                        gameweek={dataGameweek}
+                        managerStats={managerGameweekStats?.managers}
+                      />
                     )}
                   </section>
                 </div>
